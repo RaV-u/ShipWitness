@@ -10,9 +10,17 @@
 | npm                               | 0.1.0 published                                                                                       | Approve and verify 0.1.1                               |
 | Official MCP Registry             | 0.1.1 manifest prepared                                                                               | Publish after npm and verify exact version             |
 | Skills.sh                         | Ten skills discovered and installed with the CLI                                                      | Verify public listing before adding a badge            |
-| Glama                             | Directory checked                                                                                     | Verify automatic indexing after registry publication   |
-| Smithery                          | Eligibility review                                                                                    | Confirm a local stdio listing route before submission  |
+| Glama                             | Source repository submission is available                                                             | Submit the GitHub repository and verify the listing    |
+| Smithery                          | Current directory reviewed                                                                            | Confirm a local stdio submission route                 |
 | GitHub Marketplace                | [Standalone Action released](https://github.com/saifmodan2006/shipwitness-action/releases/tag/v0.1.0) | Repository owner reviews Marketplace terms and listing |
 | Hacker News, DEV and Product Hunt | Launch material prepared for review                                                                   | Owner review and platform submission                   |
 
 The desktop dashboard, GitHub documentation and npm CLI remain local-first. Remote execution is outside the distribution design.
+
+Glama accepts open-source MCP servers from a GitHub repository. Its automatic MCP Registry sync for hosted connectors applies to Streamable HTTP endpoints. ShipWitness uses local stdio. [Glama submission requirements](https://glama.ai/mcp/faq)
+
+## Contributor roadmap
+
+- Add CI coverage for the [published MCP configuration examples](https://github.com/saifmodan2006/ShipWitness/issues/4).
+- Improve the [dashboard's filtered empty state](https://github.com/saifmodan2006/ShipWitness/issues/2) and add [monorepo](https://github.com/saifmodan2006/ShipWitness/issues/3) and [Compose](https://github.com/saifmodan2006/ShipWitness/issues/1) recipes.
+- Extend benchmark coverage with build and runtime checks on pinned public fixtures. Track clean controls, seeded defects, false positives, and inconclusive runs separately.
