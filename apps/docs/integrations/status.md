@@ -2,6 +2,8 @@
 
 Each guide starts the locally installed stdio server with an absolute project root. All clients require Node.js 24 on the machine running ShipWitness.
 
+The explicit `--project-root` argument requires 0.1.1. With 0.1.0, pass `-C`, the absolute project directory, and then `mcp` after the CLI path.
+
 | Client                               | Configuration | Verified evidence                                                              | Gate                                    |
 | ------------------------------------ | ------------- | ------------------------------------------------------------------------------ | --------------------------------------- |
 | [Codex](codex)                       | TOML          | Windows live read-only MCP pilot with 0.1.0                                    | Stop adapter tested at the CLI boundary |

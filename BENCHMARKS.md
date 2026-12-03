@@ -12,7 +12,7 @@ Reproduce after building with `node scripts/benchmark.mjs`.
 
 ## Test evidence
 
-The release-candidate Windows suite passed all 24 tests with Chromium enabled. The instrumented core measured 91.08% line coverage and 83.56% branch coverage, including the Docker adapter tests. The CLI process tests exercised dashboard routes, MCP negotiation, plan authorization and completion-gate invalidation. The package smoke test installed the npm tarball and verified a fresh project. The GitHub CI matrix runs the same test suite on Linux, macOS and Windows, and runs an additional real Docker smoke test on Linux.
+The 0.1.1 Windows suite passed 26 tests with Chromium enabled. The instrumented core measured 90.87% line coverage and 83.20% branch coverage, including the Docker adapter tests. The CLI process tests exercised dashboard routes, MCP negotiation, plan authorization and completion-gate invalidation. The package smoke test installed the candidate tarball and verified a fresh project. The GitHub CI matrix runs the same test suite on Linux, macOS and Windows, and runs an additional real Docker smoke test on Linux.
 
 Set `SHIPWITNESS_BROWSER_TESTS=1` and run `pnpm coverage` to reproduce the test run. Browse the GitHub Actions runs for results from hosted runner environments.
 
@@ -33,6 +33,12 @@ The injected defects were a missing environment key, destructive SQL, and a synt
 
 Reproduce on a Linux Docker runner using the public application benchmark workflow. The workflow builds the npm tarball, installs it once, mounts the package and source read-only, and verifies each copy with networking disabled.
 
+### Version 0.1.1 public corpus rerun
+
+The [expanded runner](https://github.com/saifmodan2006/ShipWitness/actions/runs/47113746782) covered 24 reference applications and 48 isolated invocations. All 24 clean controls passed, and all 24 injected controls detected the three seeded defects. Median wall time was 558 ms for clean controls and 554 ms for injected controls. The four inconclusive scans from 0.1.0 came from text files exceeding the 256 KB limit. ShipWitness now scans files up to 2 MB, with a 100 MB aggregate cap. The suite still measures static checks. The generated-code demo separately executes a real npm test script.
+
+[Raw 0.1.1 corpus data](benchmarks/public-results-0.1.1.json)
+
 ## Controlled agent pilot
 
 Codex CLI 0.162.1 with GPT-6.1-Sol reviewed a clean and a defective run through MCP. Each case was tested once with the verification skill installed in the disposable project and once without it, using the same prompt. The order was reversed for the defective case.
@@ -49,3 +55,18 @@ Codex CLI 0.162.1 with GPT-6.1-Sol reviewed a clean and a defective run through 
 [Raw Codex results](benchmarks/codex-review-results.json) · [Reproduction harness](scripts/benchmark-agents.mjs)
 
 This pilot measures review of saved evidence. Automated Codex execution was denied by its approval policy. Claude Code discovered the project MCP configuration and required trust approval, and a separate inference attempt returned a provider connection error. No Claude performance comparison was scored. The sample is too small for a general claim about skill effectiveness.
+
+### Version 0.1.1 Codex rerun
+
+The rerun used the same two evidence-review tasks and alternated the order of the skill conditions across two repetitions. Each condition had four trials. Input tokens include cached input. The prompt instructed both conditions to use the same MCP tool, so this measures evidence review under a fixed workflow and provides limited evidence about how agents choose verification steps on their own.
+
+| Result across four trials                              | Without skill | With skill |
+| ------------------------------------------------------ | ------------: | ---------: |
+| Correct answers backed by MCP                          |         4 / 4 |      4 / 4 |
+| Defects correctly reported                             |         4 / 4 |      4 / 4 |
+| False positives on clean controls                      |             0 |          0 |
+| Provider-reported input tokens, including cached input |       186,410 |    187,864 |
+| Provider-reported output tokens                        |           670 |        659 |
+| Total wall time                                        |     64,518 ms |  62,514 ms |
+
+[Raw 0.1.1 Codex results](benchmarks/codex-review-results-0.1.1.json)

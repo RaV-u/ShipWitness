@@ -1,0 +1,668 @@
+{
+  "image": "node:24-bookworm-slim@sha256:f3690d9da7fcdea20facb2f14f08cbd0f6e442164d8b4bae44f11e850597b48f",
+  "packageVersion": "0.1.1",
+  "corpus": [
+    {
+      "repository": "tastejs/todomvc",
+      "commit": "ff43b02e59dfa604386bb382034b2cd07c2bcd8a",
+      "paths": [
+        "examples/javascript-es5",
+        "examples/javascript-es6",
+        "examples/jquery",
+        "examples/backbone",
+        "examples/angular",
+        "examples/elm",
+        "examples/lit",
+        "examples/mithril",
+        "examples/preact",
+        "examples/react",
+        "examples/svelte",
+        "examples/vue",
+        "examples/web-components",
+        "examples/typescript-react"
+      ]
+    },
+    {
+      "repository": "vercel/next.js",
+      "commit": "822a20a8b16a1f36d78f89c6039a8732c063390a",
+      "paths": [
+        "examples/hello-world",
+        "examples/with-jest",
+        "examples/with-jest-babel",
+        "examples/with-redux",
+        "examples/with-sass",
+        "examples/with-vitest",
+        "examples/with-typescript",
+        "examples/with-typescript-graphql",
+        "examples/with-typescript-types",
+        "examples/with-zustand"
+      ]
+    }
+  ],
+  "results": [
+    {
+      "repository": "tastejs/todomvc",
+      "commit": "ff43b02e59dfa604386bb382034b2cd07c2bcd8a",
+      "path": "examples/javascript-es5",
+      "case": "clean",
+      "elapsedMs": 2870,
+      "exitCode": 0,
+      "statuses": {
+        "environment": "passed",
+        "migrations": "passed",
+        "secrets": "passed"
+      }
+    },
+    {
+      "repository": "tastejs/todomvc",
+      "commit": "ff43b02e59dfa604386bb382034b2cd07c2bcd8a",
+      "path": "examples/javascript-es5",
+      "case": "injected",
+      "elapsedMs": 541,
+      "exitCode": 1,
+      "statuses": {
+        "environment": "failed",
+        "migrations": "failed",
+        "secrets": "failed"
+      }
+    },
+    {
+      "repository": "tastejs/todomvc",
+      "commit": "ff43b02e59dfa604386bb382034b2cd07c2bcd8a",
+      "path": "examples/javascript-es6",
+      "case": "clean",
+      "elapsedMs": 567,
+      "exitCode": 0,
+      "statuses": {
+        "environment": "passed",
+        "migrations": "passed",
+        "secrets": "passed"
+      }
+    },
+    {
+      "repository": "tastejs/todomvc",
+      "commit": "ff43b02e59dfa604386bb382034b2cd07c2bcd8a",
+      "path": "examples/javascript-es6",
+      "case": "injected",
+      "elapsedMs": 567,
+      "exitCode": 1,
+      "statuses": {
+        "environment": "failed",
+        "migrations": "failed",
+        "secrets": "failed"
+      }
+    },
+    {
+      "repository": "tastejs/todomvc",
+      "commit": "ff43b02e59dfa604386bb382034b2cd07c2bcd8a",
+      "path": "examples/jquery",
+      "case": "clean",
+      "elapsedMs": 548,
+      "exitCode": 0,
+      "statuses": {
+        "environment": "passed",
+        "migrations": "passed",
+        "secrets": "passed"
+      }
+    },
+    {
+      "repository": "tastejs/todomvc",
+      "commit": "ff43b02e59dfa604386bb382034b2cd07c2bcd8a",
+      "path": "examples/jquery",
+      "case": "injected",
+      "elapsedMs": 530,
+      "exitCode": 1,
+      "statuses": {
+        "environment": "failed",
+        "migrations": "failed",
+        "secrets": "failed"
+      }
+    },
+    {
+      "repository": "tastejs/todomvc",
+      "commit": "ff43b02e59dfa604386bb382034b2cd07c2bcd8a",
+      "path": "examples/backbone",
+      "case": "clean",
+      "elapsedMs": 532,
+      "exitCode": 0,
+      "statuses": {
+        "environment": "passed",
+        "migrations": "passed",
+        "secrets": "passed"
+      }
+    },
+    {
+      "repository": "tastejs/todomvc",
+      "commit": "ff43b02e59dfa604386bb382034b2cd07c2bcd8a",
+      "path": "examples/backbone",
+      "case": "injected",
+      "elapsedMs": 541,
+      "exitCode": 1,
+      "statuses": {
+        "environment": "failed",
+        "migrations": "failed",
+        "secrets": "failed"
+      }
+    },
+    {
+      "repository": "tastejs/todomvc",
+      "commit": "ff43b02e59dfa604386bb382034b2cd07c2bcd8a",
+      "path": "examples/angular",
+      "case": "clean",
+      "elapsedMs": 533,
+      "exitCode": 0,
+      "statuses": {
+        "environment": "passed",
+        "migrations": "passed",
+        "secrets": "passed"
+      }
+    },
+    {
+      "repository": "tastejs/todomvc",
+      "commit": "ff43b02e59dfa604386bb382034b2cd07c2bcd8a",
+      "path": "examples/angular",
+      "case": "injected",
+      "elapsedMs": 536,
+      "exitCode": 1,
+      "statuses": {
+        "environment": "failed",
+        "migrations": "failed",
+        "secrets": "failed"
+      }
+    },
+    {
+      "repository": "tastejs/todomvc",
+      "commit": "ff43b02e59dfa604386bb382034b2cd07c2bcd8a",
+      "path": "examples/elm",
+      "case": "clean",
+      "elapsedMs": 525,
+      "exitCode": 0,
+      "statuses": {
+        "environment": "passed",
+        "migrations": "passed",
+        "secrets": "passed"
+      }
+    },
+    {
+      "repository": "tastejs/todomvc",
+      "commit": "ff43b02e59dfa604386bb382034b2cd07c2bcd8a",
+      "path": "examples/elm",
+      "case": "injected",
+      "elapsedMs": 535,
+      "exitCode": 1,
+      "statuses": {
+        "environment": "failed",
+        "migrations": "failed",
+        "secrets": "failed"
+      }
+    },
+    {
+      "repository": "tastejs/todomvc",
+      "commit": "ff43b02e59dfa604386bb382034b2cd07c2bcd8a",
+      "path": "examples/lit",
+      "case": "clean",
+      "elapsedMs": 557,
+      "exitCode": 0,
+      "statuses": {
+        "environment": "passed",
+        "migrations": "passed",
+        "secrets": "passed"
+      }
+    },
+    {
+      "repository": "tastejs/todomvc",
+      "commit": "ff43b02e59dfa604386bb382034b2cd07c2bcd8a",
+      "path": "examples/lit",
+      "case": "injected",
+      "elapsedMs": 549,
+      "exitCode": 1,
+      "statuses": {
+        "environment": "failed",
+        "migrations": "failed",
+        "secrets": "failed"
+      }
+    },
+    {
+      "repository": "tastejs/todomvc",
+      "commit": "ff43b02e59dfa604386bb382034b2cd07c2bcd8a",
+      "path": "examples/mithril",
+      "case": "clean",
+      "elapsedMs": 562,
+      "exitCode": 0,
+      "statuses": {
+        "environment": "passed",
+        "migrations": "passed",
+        "secrets": "passed"
+      }
+    },
+    {
+      "repository": "tastejs/todomvc",
+      "commit": "ff43b02e59dfa604386bb382034b2cd07c2bcd8a",
+      "path": "examples/mithril",
+      "case": "injected",
+      "elapsedMs": 552,
+      "exitCode": 1,
+      "statuses": {
+        "environment": "failed",
+        "migrations": "failed",
+        "secrets": "failed"
+      }
+    },
+    {
+      "repository": "tastejs/todomvc",
+      "commit": "ff43b02e59dfa604386bb382034b2cd07c2bcd8a",
+      "path": "examples/preact",
+      "case": "clean",
+      "elapsedMs": 545,
+      "exitCode": 0,
+      "statuses": {
+        "environment": "passed",
+        "migrations": "passed",
+        "secrets": "passed"
+      }
+    },
+    {
+      "repository": "tastejs/todomvc",
+      "commit": "ff43b02e59dfa604386bb382034b2cd07c2bcd8a",
+      "path": "examples/preact",
+      "case": "injected",
+      "elapsedMs": 555,
+      "exitCode": 1,
+      "statuses": {
+        "environment": "failed",
+        "migrations": "failed",
+        "secrets": "failed"
+      }
+    },
+    {
+      "repository": "tastejs/todomvc",
+      "commit": "ff43b02e59dfa604386bb382034b2cd07c2bcd8a",
+      "path": "examples/react",
+      "case": "clean",
+      "elapsedMs": 573,
+      "exitCode": 0,
+      "statuses": {
+        "environment": "passed",
+        "migrations": "passed",
+        "secrets": "passed"
+      }
+    },
+    {
+      "repository": "tastejs/todomvc",
+      "commit": "ff43b02e59dfa604386bb382034b2cd07c2bcd8a",
+      "path": "examples/react",
+      "case": "injected",
+      "elapsedMs": 579,
+      "exitCode": 1,
+      "statuses": {
+        "environment": "failed",
+        "migrations": "failed",
+        "secrets": "failed"
+      }
+    },
+    {
+      "repository": "tastejs/todomvc",
+      "commit": "ff43b02e59dfa604386bb382034b2cd07c2bcd8a",
+      "path": "examples/svelte",
+      "case": "clean",
+      "elapsedMs": 568,
+      "exitCode": 0,
+      "statuses": {
+        "environment": "passed",
+        "migrations": "passed",
+        "secrets": "passed"
+      }
+    },
+    {
+      "repository": "tastejs/todomvc",
+      "commit": "ff43b02e59dfa604386bb382034b2cd07c2bcd8a",
+      "path": "examples/svelte",
+      "case": "injected",
+      "elapsedMs": 564,
+      "exitCode": 1,
+      "statuses": {
+        "environment": "failed",
+        "migrations": "failed",
+        "secrets": "failed"
+      }
+    },
+    {
+      "repository": "tastejs/todomvc",
+      "commit": "ff43b02e59dfa604386bb382034b2cd07c2bcd8a",
+      "path": "examples/vue",
+      "case": "clean",
+      "elapsedMs": 551,
+      "exitCode": 0,
+      "statuses": {
+        "environment": "passed",
+        "migrations": "passed",
+        "secrets": "passed"
+      }
+    },
+    {
+      "repository": "tastejs/todomvc",
+      "commit": "ff43b02e59dfa604386bb382034b2cd07c2bcd8a",
+      "path": "examples/vue",
+      "case": "injected",
+      "elapsedMs": 582,
+      "exitCode": 1,
+      "statuses": {
+        "environment": "failed",
+        "migrations": "failed",
+        "secrets": "failed"
+      }
+    },
+    {
+      "repository": "tastejs/todomvc",
+      "commit": "ff43b02e59dfa604386bb382034b2cd07c2bcd8a",
+      "path": "examples/web-components",
+      "case": "clean",
+      "elapsedMs": 588,
+      "exitCode": 0,
+      "statuses": {
+        "environment": "passed",
+        "migrations": "passed",
+        "secrets": "passed"
+      }
+    },
+    {
+      "repository": "tastejs/todomvc",
+      "commit": "ff43b02e59dfa604386bb382034b2cd07c2bcd8a",
+      "path": "examples/web-components",
+      "case": "injected",
+      "elapsedMs": 547,
+      "exitCode": 1,
+      "statuses": {
+        "environment": "failed",
+        "migrations": "failed",
+        "secrets": "failed"
+      }
+    },
+    {
+      "repository": "tastejs/todomvc",
+      "commit": "ff43b02e59dfa604386bb382034b2cd07c2bcd8a",
+      "path": "examples/typescript-react",
+      "case": "clean",
+      "elapsedMs": 625,
+      "exitCode": 0,
+      "statuses": {
+        "environment": "passed",
+        "migrations": "passed",
+        "secrets": "passed"
+      }
+    },
+    {
+      "repository": "tastejs/todomvc",
+      "commit": "ff43b02e59dfa604386bb382034b2cd07c2bcd8a",
+      "path": "examples/typescript-react",
+      "case": "injected",
+      "elapsedMs": 620,
+      "exitCode": 1,
+      "statuses": {
+        "environment": "failed",
+        "migrations": "failed",
+        "secrets": "failed"
+      }
+    },
+    {
+      "repository": "vercel/next.js",
+      "commit": "822a20a8b16a1f36d78f89c6039a8732c063390a",
+      "path": "examples/hello-world",
+      "case": "clean",
+      "elapsedMs": 583,
+      "exitCode": 0,
+      "statuses": {
+        "environment": "passed",
+        "migrations": "passed",
+        "secrets": "passed"
+      }
+    },
+    {
+      "repository": "vercel/next.js",
+      "commit": "822a20a8b16a1f36d78f89c6039a8732c063390a",
+      "path": "examples/hello-world",
+      "case": "injected",
+      "elapsedMs": 574,
+      "exitCode": 1,
+      "statuses": {
+        "environment": "failed",
+        "migrations": "failed",
+        "secrets": "failed"
+      }
+    },
+    {
+      "repository": "vercel/next.js",
+      "commit": "822a20a8b16a1f36d78f89c6039a8732c063390a",
+      "path": "examples/with-jest",
+      "case": "clean",
+      "elapsedMs": 547,
+      "exitCode": 0,
+      "statuses": {
+        "environment": "passed",
+        "migrations": "passed",
+        "secrets": "passed"
+      }
+    },
+    {
+      "repository": "vercel/next.js",
+      "commit": "822a20a8b16a1f36d78f89c6039a8732c063390a",
+      "path": "examples/with-jest",
+      "case": "injected",
+      "elapsedMs": 561,
+      "exitCode": 1,
+      "statuses": {
+        "environment": "failed",
+        "migrations": "failed",
+        "secrets": "failed"
+      }
+    },
+    {
+      "repository": "vercel/next.js",
+      "commit": "822a20a8b16a1f36d78f89c6039a8732c063390a",
+      "path": "examples/with-jest-babel",
+      "case": "clean",
+      "elapsedMs": 556,
+      "exitCode": 0,
+      "statuses": {
+        "environment": "passed",
+        "migrations": "passed",
+        "secrets": "passed"
+      }
+    },
+    {
+      "repository": "vercel/next.js",
+      "commit": "822a20a8b16a1f36d78f89c6039a8732c063390a",
+      "path": "examples/with-jest-babel",
+      "case": "injected",
+      "elapsedMs": 566,
+      "exitCode": 1,
+      "statuses": {
+        "environment": "failed",
+        "migrations": "failed",
+        "secrets": "failed"
+      }
+    },
+    {
+      "repository": "vercel/next.js",
+      "commit": "822a20a8b16a1f36d78f89c6039a8732c063390a",
+      "path": "examples/with-redux",
+      "case": "clean",
+      "elapsedMs": 573,
+      "exitCode": 0,
+      "statuses": {
+        "environment": "passed",
+        "migrations": "passed",
+        "secrets": "passed"
+      }
+    },
+    {
+      "repository": "vercel/next.js",
+      "commit": "822a20a8b16a1f36d78f89c6039a8732c063390a",
+      "path": "examples/with-redux",
+      "case": "injected",
+      "elapsedMs": 566,
+      "exitCode": 1,
+      "statuses": {
+        "environment": "failed",
+        "migrations": "failed",
+        "secrets": "failed"
+      }
+    },
+    {
+      "repository": "vercel/next.js",
+      "commit": "822a20a8b16a1f36d78f89c6039a8732c063390a",
+      "path": "examples/with-sass",
+      "case": "clean",
+      "elapsedMs": 559,
+      "exitCode": 0,
+      "statuses": {
+        "environment": "passed",
+        "migrations": "passed",
+        "secrets": "passed"
+      }
+    },
+    {
+      "repository": "vercel/next.js",
+      "commit": "822a20a8b16a1f36d78f89c6039a8732c063390a",
+      "path": "examples/with-sass",
+      "case": "injected",
+      "elapsedMs": 556,
+      "exitCode": 1,
+      "statuses": {
+        "environment": "failed",
+        "migrations": "failed",
+        "secrets": "failed"
+      }
+    },
+    {
+      "repository": "vercel/next.js",
+      "commit": "822a20a8b16a1f36d78f89c6039a8732c063390a",
+      "path": "examples/with-vitest",
+      "case": "clean",
+      "elapsedMs": 526,
+      "exitCode": 0,
+      "statuses": {
+        "environment": "passed",
+        "migrations": "passed",
+        "secrets": "passed"
+      }
+    },
+    {
+      "repository": "vercel/next.js",
+      "commit": "822a20a8b16a1f36d78f89c6039a8732c063390a",
+      "path": "examples/with-vitest",
+      "case": "injected",
+      "elapsedMs": 523,
+      "exitCode": 1,
+      "statuses": {
+        "environment": "failed",
+        "migrations": "failed",
+        "secrets": "failed"
+      }
+    },
+    {
+      "repository": "vercel/next.js",
+      "commit": "822a20a8b16a1f36d78f89c6039a8732c063390a",
+      "path": "examples/with-typescript",
+      "case": "clean",
+      "elapsedMs": 567,
+      "exitCode": 0,
+      "statuses": {
+        "environment": "passed",
+        "migrations": "passed",
+        "secrets": "passed"
+      }
+    },
+    {
+      "repository": "vercel/next.js",
+      "commit": "822a20a8b16a1f36d78f89c6039a8732c063390a",
+      "path": "examples/with-typescript",
+      "case": "injected",
+      "elapsedMs": 540,
+      "exitCode": 1,
+      "statuses": {
+        "environment": "failed",
+        "migrations": "failed",
+        "secrets": "failed"
+      }
+    },
+    {
+      "repository": "vercel/next.js",
+      "commit": "822a20a8b16a1f36d78f89c6039a8732c063390a",
+      "path": "examples/with-typescript-graphql",
+      "case": "clean",
+      "elapsedMs": 545,
+      "exitCode": 0,
+      "statuses": {
+        "environment": "passed",
+        "migrations": "passed",
+        "secrets": "passed"
+      }
+    },
+    {
+      "repository": "vercel/next.js",
+      "commit": "822a20a8b16a1f36d78f89c6039a8732c063390a",
+      "path": "examples/with-typescript-graphql",
+      "case": "injected",
+      "elapsedMs": 555,
+      "exitCode": 1,
+      "statuses": {
+        "environment": "failed",
+        "migrations": "failed",
+        "secrets": "failed"
+      }
+    },
+    {
+      "repository": "vercel/next.js",
+      "commit": "822a20a8b16a1f36d78f89c6039a8732c063390a",
+      "path": "examples/with-typescript-types",
+      "case": "clean",
+      "elapsedMs": 570,
+      "exitCode": 0,
+      "statuses": {
+        "environment": "passed",
+        "migrations": "passed",
+        "secrets": "passed"
+      }
+    },
+    {
+      "repository": "vercel/next.js",
+      "commit": "822a20a8b16a1f36d78f89c6039a8732c063390a",
+      "path": "examples/with-typescript-types",
+      "case": "injected",
+      "elapsedMs": 534,
+      "exitCode": 1,
+      "statuses": {
+        "environment": "failed",
+        "migrations": "failed",
+        "secrets": "failed"
+      }
+    },
+    {
+      "repository": "vercel/next.js",
+      "commit": "822a20a8b16a1f36d78f89c6039a8732c063390a",
+      "path": "examples/with-zustand",
+      "case": "clean",
+      "elapsedMs": 535,
+      "exitCode": 0,
+      "statuses": {
+        "environment": "passed",
+        "migrations": "passed",
+        "secrets": "passed"
+      }
+    },
+    {
+      "repository": "vercel/next.js",
+      "commit": "822a20a8b16a1f36d78f89c6039a8732c063390a",
+      "path": "examples/with-zustand",
+      "case": "injected",
+      "elapsedMs": 551,
+      "exitCode": 1,
+      "statuses": {
+        "environment": "failed",
+        "migrations": "failed",
+        "secrets": "failed"
+      }
+    }
+  ]
+}

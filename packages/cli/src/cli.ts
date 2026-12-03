@@ -36,15 +36,41 @@ function origin(value: string, previous: string[]): string[] {
 program
   .command("init")
   .description("Create a project configuration")
-  .action(async () => {
+  .option("--interactive", "Choose required checks in the terminal")
+  .action(async (options) => {
     const { detectProject, workspacePath } = await import("@shipwitness/core");
     const project = await detectProject(await root());
-    const mandatory = ["build", "lint", "typecheck", "test"].filter(
+    let mandatory = ["build", "lint", "typecheck", "test"].filter(
       (id) =>
         project.scripts.includes(id) ||
         (id === "typecheck" && project.scripts.includes("type-check")),
     );
     const file = await workspacePath(project.root, "shipwitness.json", true);
+    if (options.interactive) {
+      if (!process.stdin.isTTY || !process.stdout.isTTY)
+        throw new Error("Interactive initialization requires a terminal");
+      const { createInterface } = await import("node:readline/promises");
+      const terminal = createInterface({
+        input: process.stdin,
+        output: process.stdout,
+      });
+      try {
+        const answer = await terminal.question(
+          `Required checks [${mandatory.join(",") || "none"}] (comma-separated, or none): `,
+        );
+        if (answer.trim() === "none") mandatory = [];
+        else if (answer.trim()) {
+          mandatory = items(answer);
+          const { registry } = await import("@shipwitness/core");
+          if (
+            mandatory.some((id) => !registry.some((check) => check.id === id))
+          )
+            throw new Error("Unknown check");
+        }
+      } finally {
+        terminal.close();
+      }
+    }
     await writeFile(
       file,
       `${JSON.stringify({ mandatory, environment: [], requirements: {} }, null, 2)}\n`,
@@ -351,6 +377,7 @@ try {
       "The MCP Registry launcher is read-only",
       "MCP project root must be a directory",
       "The requested configuration file does not exist",
+      "Interactive initialization requires a terminal",
     ]);
     process.stderr.write(
       `shipwitness: ${safeErrors.has(message) ? message : "Could not complete the request. Check the project path, configuration, and command options."}\n`,

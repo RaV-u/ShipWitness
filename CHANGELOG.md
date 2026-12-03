@@ -5,6 +5,8 @@
 - Added a read-only MCP Registry launcher with an explicitly configured workspace.
 - Raised the bounded secret scan limit to cover larger lockfiles and JavaScript bundles.
 - Added a reviewed release workflow and per-agent installation guides.
+- Added interactive configuration and an optional configuration path for verification.
+- Expanded the public application benchmark and added a recorded verification demo.
 
 ## 0.1.0
 

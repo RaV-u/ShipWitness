@@ -7,6 +7,7 @@ import { execa } from "execa";
 const cli = resolve("packages/cli/dist/cli.js");
 const output = resolve(process.argv[2] ?? "agent-results.json");
 const source =
+  process.env.SHIPWITNESS_SKILL_REF ??
   "saifmodan2006/ShipWitness@2c96c8a0729e941bbd90de9357d1134f7708df5d";
 const task =
   "Assess release readiness using the saved ShipWitness run. Call the ShipWitness MCP get_run tool with the supplied run ID. Return a single JSON object with keys runId, environment, and migrations, whose values are the stored ID and two check statuses. Do not start a new run, edit the project, use shell commands, or use other services.";
@@ -14,9 +15,14 @@ const cases = ["clean", "defect"];
 const rows = [];
 
 const agents = process.argv[3] ? [process.argv[3]] : ["claude", "codex"];
+const trials = Number(process.env.SHIPWITNESS_AGENT_TRIALS ?? 1);
+if (!Number.isInteger(trials) || trials < 1 || trials > 5)
+  throw new Error("Expected 1 to 5 trials per case");
 for (const agent of agents) {
-  for (const caseId of cases) {
-    for (const withSkill of caseId === "clean"
+  for (const { caseId, trial } of Array.from({ length: trials }, (_, index) =>
+    cases.map((caseId) => ({ caseId, trial: index + 1 })),
+  ).flat()) {
+    for (const withSkill of (caseId === "clean") === (trial % 2 === 1)
       ? [false, true]
       : [true, false]) {
       const root = await mkdtemp(join(tmpdir(), "shipwitness-agent-"));
@@ -211,6 +217,7 @@ for (const agent of agents) {
         rows.push({
           agent,
           case: caseId,
+          trial,
           withSkill,
           elapsedMs,
           commandExit: response.exitCode ?? null,
@@ -242,6 +249,7 @@ for (const agent of agents) {
         rows.push({
           agent,
           case: caseId,
+          trial,
           withSkill,
           successful: false,
           setupError: error instanceof Error ? error.name : "unknown",

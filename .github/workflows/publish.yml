@@ -21,6 +21,8 @@ jobs:
   package:
     needs: quality
     runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -33,6 +35,7 @@ jobs:
         with:
           version: 11.25.0
       - name: Verify tag and manifest
+        id: version
         env:
           RELEASE_TAG: ${{ inputs.tag }}
         run: |
@@ -40,6 +43,7 @@ jobs:
           test "$(git rev-parse "refs/tags/$RELEASE_TAG^{commit}")" = "$GITHUB_SHA"
           bash scripts/install-mcp-publisher.sh "$RUNNER_TEMP/publisher"
           "$RUNNER_TEMP/publisher/mcp-publisher" validate server.json
+          printf 'version=%s\n' "$(node -p 'require("./server.json").version')" >> "$GITHUB_OUTPUT"
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter shipwitness... run build
       - run: node scripts/package-smoke.mjs
@@ -102,3 +106,8 @@ jobs:
           fi
           curl --fail --silent --show-error --retry 5 --retry-all-errors "$href" -o listing.json
           node -e 'const a=require("./server.json"), b=require("./listing.json").server; if(b?.name!==a.name||b.version!==a.version||b.packages?.[0]?.identifier!==a.packages[0].identifier) process.exit(1)'
+  public-install:
+    needs: [package, publish]
+    uses: ./.github/workflows/npm-smoke.yml
+    with:
+      version: ${{ needs.package.outputs.version }}
