@@ -12,6 +12,12 @@ export async function gate(root: string, mandatory: string[] = []) {
       passed: false,
       reason: "Configure at least one mandatory check in shipwitness.json.",
     };
+  if (!view.workspaceHash)
+    return {
+      passed: false,
+      reason:
+        "ShipWitness could not fingerprint all changed files within its workspace limits.",
+    };
   const latest = (await listRuns(root))[0];
   if (!latest?.workspaceHash || latest.workspaceHash !== view.workspaceHash) {
     return {

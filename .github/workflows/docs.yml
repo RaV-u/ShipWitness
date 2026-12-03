@@ -1,6 +1,18 @@
 name: Documentation
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "apps/docs/**"
+      - "apps/dashboard/public/mark.svg"
+      - "docs/assets/**"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+      - ".github/workflows/docs.yml"
+concurrency:
+  group: shipwitness-pages
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:

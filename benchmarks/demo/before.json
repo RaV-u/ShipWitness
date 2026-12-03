@@ -1,0 +1,20 @@
+{
+  "id": "9e64458e-2cb6-4330-b534-141eb4871b2a",
+  "schema": 2,
+  "version": "0.1.0",
+  "commit": null,
+  "configHash": "150436cf1c8084bebd70f6862a19dfbe704cfddf24653688cc753f31d3412114",
+  "planHash": "1128d44c1415e0f69f2483c99f967f78cd10e00bd29ae74e68cefa53508cc9a5",
+  "policy": {
+    "passed": false,
+    "unmet": ["test"]
+  },
+  "results": [
+    {
+      "id": "test",
+      "status": "failed",
+      "durationMs": 2518,
+      "exitCode": 1
+    }
+  ]
+}

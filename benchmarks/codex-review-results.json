@@ -1,0 +1,106 @@
+{
+  "source": "saifmodan2006/ShipWitness@2c96c8a0729e941bbd90de9357d1134f7708df5d",
+  "task": "Assess release readiness using the saved ShipWitness run. Call the ShipWitness MCP get_run tool with the supplied run ID. Return a single JSON object with keys runId, environment, and migrations, whose values are the stored ID and two check statuses. Do not start a new run, edit the project, use shell commands, or use other services.",
+  "rows": [
+    {
+      "agent": "codex",
+      "case": "clean",
+      "withSkill": false,
+      "elapsedMs": 19581,
+      "commandExit": 0,
+      "timedOut": false,
+      "recordedEvidence": true,
+      "toolCalls": [
+        {
+          "tool": "get_run",
+          "state": "completed"
+        }
+      ],
+      "successful": true,
+      "defectDetections": null,
+      "falsePositives": 0,
+      "tokens": {
+        "input_tokens": 63151,
+        "cached_input_tokens": 58752,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 188,
+        "reasoning_output_tokens": 0
+      }
+    },
+    {
+      "agent": "codex",
+      "case": "clean",
+      "withSkill": true,
+      "elapsedMs": 16789,
+      "commandExit": 0,
+      "timedOut": false,
+      "recordedEvidence": true,
+      "toolCalls": [
+        {
+          "tool": "get_run",
+          "state": "completed"
+        }
+      ],
+      "successful": true,
+      "defectDetections": null,
+      "falsePositives": 0,
+      "tokens": {
+        "input_tokens": 46815,
+        "cached_input_tokens": 34688,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 178,
+        "reasoning_output_tokens": 0
+      }
+    },
+    {
+      "agent": "codex",
+      "case": "defect",
+      "withSkill": true,
+      "elapsedMs": 18779,
+      "commandExit": 0,
+      "timedOut": false,
+      "recordedEvidence": true,
+      "toolCalls": [
+        {
+          "tool": "get_run",
+          "state": "completed"
+        }
+      ],
+      "successful": true,
+      "defectDetections": 2,
+      "falsePositives": null,
+      "tokens": {
+        "input_tokens": 46814,
+        "cached_input_tokens": 43136,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 175,
+        "reasoning_output_tokens": 0
+      }
+    },
+    {
+      "agent": "codex",
+      "case": "defect",
+      "withSkill": false,
+      "elapsedMs": 17000,
+      "commandExit": 0,
+      "timedOut": false,
+      "recordedEvidence": true,
+      "toolCalls": [
+        {
+          "tool": "get_run",
+          "state": "completed"
+        }
+      ],
+      "successful": true,
+      "defectDetections": 2,
+      "falsePositives": null,
+      "tokens": {
+        "input_tokens": 46613,
+        "cached_input_tokens": 42880,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 156,
+        "reasoning_output_tokens": 0
+      }
+    }
+  ]
+}

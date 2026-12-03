@@ -5,6 +5,18 @@
   "type": "module",
   "license": "MIT",
   "repository": "github:saifmodan2006/ShipWitness",
+  "homepage": "https://saifmodan2006.github.io/ShipWitness/",
+  "bugs": "https://github.com/saifmodan2006/ShipWitness/issues",
+  "keywords": [
+    "verification",
+    "release-gates",
+    "mcp",
+    "agent-skills"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
   "engines": {
     "node": ">=24"
   },

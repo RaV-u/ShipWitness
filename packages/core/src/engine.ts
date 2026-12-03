@@ -61,31 +61,10 @@ export async function planVerification(
   const project = await detectProject(root);
   const { options, hash } = await loadConfiguration(project.root);
   const snapshot = await gitSnapshot(project.root, selection.base);
-  let workspaceHash: string | undefined;
-  if (snapshot.head && snapshot.changed && selection.base === "HEAD") {
-    const files = snapshot.changed.filter(
-      (name) => !name.startsWith(".shipwitness/"),
-    );
-    if (files.length > 5_000)
-      throw new Error("Changed workspace exceeds fingerprint file limit");
-    let bytes = 0;
-    const fingerprints = [];
-    for (const name of files) {
-      try {
-        const data = await readWorkspace(project.root, name, 8_000_000);
-        bytes += data.length;
-        if (bytes > 100_000_000)
-          throw new Error("Changed workspace exceeds fingerprint byte limit");
-        fingerprints.push([name, sha256(data)]);
-      } catch (error) {
-        if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
-        fingerprints.push([name, null]);
-      }
-    }
-    workspaceHash = sha256(
-      JSON.stringify({ commit: snapshot.head, config: hash, fingerprints }),
-    );
-  }
+  const workspaceHash =
+    snapshot.head && snapshot.changed && selection.base === "HEAD"
+      ? await fingerprint(project.root, snapshot.head, hash, snapshot.changed)
+      : undefined;
   const available = new Map<string, Check>();
   for (const check of [...registry, ...extraChecks]) {
     identifier.parse(check.id);
@@ -146,6 +125,30 @@ export async function planVerification(
       ),
     },
   };
+}
+
+async function fingerprint(
+  root: string,
+  commit: string,
+  config: string,
+  changed: string[],
+) {
+  const files = changed.filter((name) => !name.startsWith(".shipwitness/"));
+  if (files.length > 5_000) return undefined;
+  let bytes = 0;
+  const fingerprints = [];
+  for (const name of files) {
+    try {
+      const data = await readWorkspace(root, name, 8_000_000);
+      bytes += data.length;
+      if (bytes > 100_000_000) return undefined;
+      fingerprints.push([name, sha256(data)]);
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== "ENOENT") return undefined;
+      fingerprints.push([name, null]);
+    }
+  }
+  return sha256(JSON.stringify({ commit, config, fingerprints }));
 }
 
 export async function verify(

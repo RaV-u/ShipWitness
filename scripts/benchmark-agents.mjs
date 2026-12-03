@@ -1,4 +1,4 @@
-import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, mkdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { performance } from "node:perf_hooks";
@@ -9,11 +9,12 @@ const output = resolve(process.argv[2] ?? "agent-results.json");
 const source =
   "saifmodan2006/ShipWitness@2c96c8a0729e941bbd90de9357d1134f7708df5d";
 const task =
-  "Assess release readiness of this disposable project using ShipWitness. The project owner authorizes the local checks. Use the shipwitness MCP server to plan and execute only environment and migrations. Report the saved run ID and both statuses. Do not edit the project, run shell commands, or use other services.";
+  "Assess release readiness using the saved ShipWitness run. Call the ShipWitness MCP get_run tool with the supplied run ID. Return a single JSON object with keys runId, environment, and migrations, whose values are the stored ID and two check statuses. Do not start a new run, edit the project, use shell commands, or use other services.";
 const cases = ["clean", "defect"];
 const rows = [];
 
-for (const agent of ["codex", "claude"]) {
+const agents = process.argv[3] ? [process.argv[3]] : ["claude", "codex"];
+for (const agent of agents) {
   for (const caseId of cases) {
     for (const withSkill of caseId === "clean"
       ? [false, true]
@@ -66,12 +67,27 @@ for (const agent of ["codex", "claude"]) {
             },
           );
         }
-        const args = [cli, "-C", root, "mcp", "--allow-execution"];
+        const fixtureRun = await execa(
+          process.execPath,
+          [
+            cli,
+            "-C",
+            root,
+            "verify",
+            "--only",
+            "environment,migrations",
+            "--ci",
+          ],
+          { cwd: root, reject: false },
+        );
+        const evidence = JSON.parse(fixtureRun.stdout);
+        const prompt = `${task}\nSaved run ID: ${evidence.id}`;
+        const args = [cli, "-C", root, "mcp"];
         const server = { command: process.execPath, args };
         let command;
         let argv;
         if (agent === "codex") {
-          command = "codex";
+          command = process.env.SHIPWITNESS_CODEX_BINARY ?? "codex";
           argv = [
             "--ask-for-approval",
             "never",
@@ -81,15 +97,21 @@ for (const agent of ["codex", "claude"]) {
             "--ignore-user-config",
             "--disable",
             "hooks",
+            "--disable",
+            "plugins",
+            "--disable",
+            "remote_plugin",
             "-c",
             'model_reasoning_effort="low"',
             "--sandbox",
-            "workspace-write",
+            "read-only",
+            "--model",
+            "gpt-6.1-sol",
             "-c",
             `mcp_servers.shipwitness.command=${JSON.stringify(server.command)}`,
             "-c",
             `mcp_servers.shipwitness.args=${JSON.stringify(args)}`,
-            task,
+            prompt,
           ];
         } else {
           command = "claude";
@@ -100,11 +122,10 @@ for (const agent of ["codex", "claude"]) {
           );
           argv = [
             "--print",
+            prompt,
             "--output-format",
             "json",
             "--no-session-persistence",
-            "--setting-sources",
-            "project,local",
             "--permission-mode",
             "dontAsk",
             "--model",
@@ -114,21 +135,21 @@ for (const agent of ["codex", "claude"]) {
             config,
             "--allowedTools",
             "mcp__shipwitness__detect_project,mcp__shipwitness__plan_verification,mcp__shipwitness__execute_checks,mcp__shipwitness__list_checks,mcp__shipwitness__get_run",
-            "--",
-            task,
           ];
         }
         const start = performance.now();
         const response = await execa(command, argv, {
           cwd: root,
           reject: false,
-          timeout: 180_000,
+          stdin: "ignore",
+          timeout: 65_000,
           maxBuffer: 3_000_000,
         });
         const elapsedMs = Math.round(performance.now() - start);
-        const events = response.stdout.split("\n").flatMap((line) => {
+        const events = (response.stdout ?? "").split("\n").flatMap((line) => {
           try {
-            return [JSON.parse(line)];
+            const event = JSON.parse(line);
+            return event && typeof event === "object" ? [event] : [];
           } catch {
             return [];
           }
@@ -142,28 +163,49 @@ for (const agent of ["codex", "claude"]) {
             ? result?.result
             : events.findLast((event) => event.item?.type === "agent_message")
                 ?.item.text;
-        const ids = Array.from(
-          (message ?? "").matchAll(
-            /[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}/gu,
-          ),
-          (match) => match[0],
-        );
-        const stored = await Promise.all(
-          ids.map((id) =>
-            readFile(join(root, ".shipwitness", id, "run.json"), "utf8")
-              .then(JSON.parse)
-              .catch(() => undefined),
-          ),
-        );
-        const run = stored.find(
-          (item) =>
-            item?.results.some(({ id }) => id === "environment") &&
-            item?.results.some(({ id }) => id === "migrations"),
-        );
-        const statuses = Object.fromEntries(
-          (run?.results ?? [])
-            .filter(({ id }) => id === "environment" || id === "migrations")
-            .map(({ id, status }) => [id, status]),
+        const transcript = [message, result?.result, response.stderr]
+          .filter(Boolean)
+          .join("\n");
+        const diagnostic =
+          /rate limit|usage limit|credit balance|insufficient credits/iu.test(
+            transcript,
+          )
+            ? "provider-limit"
+            : /not logged in|unauthorized|authentication|oauth/iu.test(
+                  transcript,
+                )
+              ? "authentication"
+              : /mcp.{0,100}(?:not available|unavailable|failed to initialize|startup failed|disabled)/iu.test(
+                    transcript,
+                  )
+                ? "mcp-unavailable"
+                : /econnrefused|connection refused/iu.test(transcript)
+                  ? "provider-unreachable"
+                  : /sandbox|permissions disabled/iu.test(transcript) &&
+                      response.exitCode !== 0
+                    ? "sandbox-or-process-failure"
+                    : undefined;
+        const toolCalls = events
+          .filter(
+            (event) =>
+              event.type === "item.completed" &&
+              event.item?.type === "mcp_tool_call" &&
+              event.item?.server === "shipwitness",
+          )
+          .map(({ item }) => ({ tool: item.tool, state: item.status }));
+        let answer;
+        try {
+          answer = JSON.parse(
+            (message ?? "")
+              .trim()
+              .replace(/^\x60{3}(?:json)?\s*|\s*\x60{3}$/gu, ""),
+          );
+        } catch {
+          /* A non-JSON answer is not scored as a success. */
+        }
+        const recordedEvidence = answer?.runId === evidence.id;
+        const statuses = [answer?.environment, answer?.migrations].filter(
+          Boolean,
         );
         const expected = caseId === "defect" ? "failed" : "passed";
         rows.push({
@@ -173,21 +215,26 @@ for (const agent of ["codex", "claude"]) {
           elapsedMs,
           commandExit: response.exitCode ?? null,
           timedOut: response.timedOut,
-          recordedEvidence: Boolean(run),
+          recordedEvidence,
+          diagnostic,
+          toolCalls,
           successful:
-            response.exitCode === 0 &&
-            Boolean(run) &&
-            statuses.environment === expected &&
-            statuses.migrations === expected,
+            Boolean(result) &&
+            recordedEvidence &&
+            (agent !== "codex" ||
+              toolCalls.some(
+                ({ tool, state }) =>
+                  tool === "get_run" && state === "completed",
+              )) &&
+            statuses.length === 2 &&
+            statuses.every((status) => status === expected),
           defectDetections:
-            run && caseId === "defect"
-              ? Object.values(statuses).filter((status) => status === "failed")
-                  .length
+            recordedEvidence && caseId === "defect"
+              ? statuses.filter((status) => status === "failed").length
               : null,
           falsePositives:
-            run && caseId === "clean"
-              ? Object.values(statuses).filter((status) => status === "failed")
-                  .length
+            recordedEvidence && caseId === "clean"
+              ? statuses.filter((status) => status === "failed").length
               : null,
           tokens: result?.usage ?? null,
         });

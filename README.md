@@ -11,7 +11,14 @@ ShipWitness runs software verification locally and records the evidence behind a
 
 ## Quick start
 
-Requires Node.js 24 LTS and pnpm 11.25.0. Build from source.
+Requires Node.js 24 LTS. Install the packaged GitHub release, then run the first check in a project directory.
+
+```sh
+npm install --global https://github.com/saifmodan2006/ShipWitness/releases/download/v0.1.0/shipwitness-0.1.0.tgz
+shipwitness verify --only secrets
+```
+
+To build from source, use pnpm 11.25.0.
 
 ```sh
 git clone https://github.com/saifmodan2006/ShipWitness.git
@@ -63,4 +70,4 @@ Use `--docker` to execute npm checks in disposable Linux containers with the net
 
 Read the [documentation site](https://saifmodan2006.github.io/ShipWitness/) for the CLI, Docker mode, configuration, agent hooks, GitHub Actions, and plugin integration. See [release instructions](RELEASE.md) and [contributor setup](CONTRIBUTING.md).
 
-See [measured benchmarks and test coverage](BENCHMARKS.md). MIT licensed.
+See the [generated-code failure and fix demo](examples/ai-generated/README.md) and [measured benchmarks and test coverage](BENCHMARKS.md). MIT licensed.
