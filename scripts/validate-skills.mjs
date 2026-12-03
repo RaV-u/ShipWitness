@@ -16,7 +16,7 @@ for (const { name } of dirs) {
   assert.match(name, /^[a-z0-9]+(?:-[a-z0-9]+)*$/u);
   assert(name.length <= 64 && header[2].length <= 1024);
   assert(
-    /\brun ID\b/iu.test(header[3]),
+    /\brun IDs?\b/iu.test(header[3]),
     `${name} must describe verifiable evidence`,
   );
 }
