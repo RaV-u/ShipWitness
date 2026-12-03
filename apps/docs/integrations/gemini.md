@@ -30,6 +30,6 @@ For the skill, run `npx skills add saifmodan2006/ShipWitness --agent gemini-cli 
 
 Gemini hooks have their own event contracts. Use the CLI gate directly.
 
-Configuration case only. No live Gemini model session was exercised.
+Gemini CLI 0.72.0 on Windows reported the stdio server connected in `gemini mcp list` after the disposable test workspace was trusted. A live model tool call still requires provider authentication.
 
 [Official MCP configuration](https://geminicli.com/docs/tools/mcp-server/)

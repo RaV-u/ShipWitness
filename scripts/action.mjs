@@ -1,6 +1,6 @@
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { appendFile, realpath, writeFile } from "node:fs/promises";
+import { appendFile, mkdtemp, realpath, writeFile } from "node:fs/promises";
 import { isAbsolute, join, relative, sep } from "node:path";
 
 const projectInput = process.env.SHIPWITNESS_PROJECT ?? ".";
@@ -60,10 +60,13 @@ try {
   };
   const filename = "shipwitness-report.json";
   const contents = JSON.stringify(artifact, null, 2) + "\n";
-  await writeFile(join(process.env.RUNNER_TEMP, filename), contents);
+  const summaryDir = await mkdtemp(
+    join(process.env.RUNNER_TEMP, "shipwitness-summary-"),
+  );
+  await writeFile(join(summaryDir, filename), contents);
   const sha256 = createHash("sha256").update(contents).digest("hex");
   await writeFile(
-    join(process.env.RUNNER_TEMP, "shipwitness-report.sha256"),
+    join(summaryDir, "shipwitness-report.sha256"),
     `${sha256}  ${filename}\n`,
   );
   const lines = [
@@ -89,6 +92,7 @@ try {
       `::error::ShipWitness ${id}: mandatory check was omitted\n`,
     );
   await appendFile(process.env.GITHUB_STEP_SUMMARY, `${lines.join("\n")}\n`);
+  await appendFile(process.env.GITHUB_OUTPUT, `summary-dir=${summaryDir}\n`);
 } catch {
   process.stdout.write(
     "::error::ShipWitness could not produce a verification report\n",

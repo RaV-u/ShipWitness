@@ -32,4 +32,6 @@ Project Stop settings are documented. ShipWitness’s Stop response is exercised
 
 The executable discovered the configuration in the previous pilot. Live provider calls were blocked by a connection error.
 
+Claude Code 2.1.302 on Windows reported ShipWitness 0.1.1 connected in `claude mcp list` with the configuration scoped to a disposable project.
+
 [Official MCP configuration](https://code.claude.com/docs/en/mcp)

@@ -39,6 +39,7 @@ runs:
         npm install --prefix "$RUNNER_TEMP/shipwitness-cli" --registry https://registry.npmjs.org/ \
           --no-audit --no-fund --ignore-scripts --save-exact shipwitness@0.1.1
     - name: Verify workspace
+      id: verify
       shell: bash
       env:
         SHIPWITNESS_ACTION_ROOT: ${{ github.action_path }}
@@ -49,11 +50,11 @@ runs:
         SHIPWITNESS_NETWORK: ${{ inputs.allow-network }}
       run: node "$SHIPWITNESS_ACTION_ROOT/scripts/action.mjs"
     - name: Upload verification summary
-      if: always()
+      if: always() && steps.verify.outputs.summary-dir != ''
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:
         name: ${{ inputs.artifact-name || format('shipwitness-{0}-{1}', github.job, github.run_attempt) }}
         path: |
-          ${{ runner.temp }}/shipwitness-report.json
-          ${{ runner.temp }}/shipwitness-report.sha256
+          ${{ steps.verify.outputs.summary-dir }}/shipwitness-report.json
+          ${{ steps.verify.outputs.summary-dir }}/shipwitness-report.sha256
         if-no-files-found: ignore

@@ -120,7 +120,7 @@ for (const agent of agents) {
             prompt,
           ];
         } else {
-          command = "claude";
+          command = process.env.SHIPWITNESS_CLAUDE_BINARY ?? "claude";
           const config = join(root, "mcp-fixture.json");
           await writeFile(
             config,
@@ -280,8 +280,6 @@ for (const agent of agents) {
           successful: false,
           setupError: error instanceof Error ? error.name : "unknown",
         });
-      } finally {
-        await rm(root, { recursive: true, force: true });
       }
       console.log(JSON.stringify(rows.at(-1)));
       await mkdir(join(output, ".."), { recursive: true });
@@ -289,6 +287,12 @@ for (const agent of agents) {
         output,
         JSON.stringify({ source, task, rows }, null, 2) + "\n",
       );
+      try {
+        await rm(root, { recursive: true, force: true, maxRetries: 6 });
+      } catch (error) {
+        if (!["EBUSY", "EPERM"].includes(error?.code)) throw error;
+        console.warn(`Agent process held disposable fixture open: ${root}`);
+      }
     }
   }
 }

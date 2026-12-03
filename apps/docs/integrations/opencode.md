@@ -33,6 +33,6 @@ For the skill, run `npx skills add saifmodan2006/ShipWitness --agent opencode --
 
 OpenCode plugins and events can invoke commands. This guide does not install a completion hook.
 
-Configuration case only. No live OpenCode model session was exercised.
+OpenCode 1.19.6 on Windows reported the server connected in `opencode mcp list` using the published ShipWitness 0.1.1 CLI. A live model tool call remains untested.
 
 [Official MCP configuration](https://opencode.ai/docs/mcp-servers/)
