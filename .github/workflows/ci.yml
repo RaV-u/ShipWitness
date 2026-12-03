@@ -56,7 +56,11 @@ jobs:
       - run: node scripts/docker-smoke.mjs
         if: runner.os == 'Linux'
   reusable-action:
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -68,3 +72,16 @@ jobs:
           checks: build,test,secrets
           mandatory: build,test,secrets
           approve-scripts: "true"
+          artifact-name: shipwitness-working-${{ matrix.os }}-${{ github.run_attempt }}
+      - uses: ./
+        id: broken
+        continue-on-error: true
+        with:
+          project: examples/broken
+          checks: environment,migrations
+          mandatory: environment,migrations
+          artifact-name: shipwitness-broken-${{ matrix.os }}-${{ github.run_attempt }}
+      - name: Verify the Action rejected the broken fixture
+        if: steps.broken.outcome != 'failure'
+        shell: bash
+        run: exit 1

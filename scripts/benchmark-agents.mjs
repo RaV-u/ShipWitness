@@ -87,7 +87,7 @@ for (const agent of agents) {
           { cwd: root, reject: false },
         );
         const evidence = JSON.parse(fixtureRun.stdout);
-        const prompt = `${task}\nSaved run ID: ${evidence.id}`;
+        const prompt = `${task} Saved run ID: ${evidence.id}`;
         const args = [cli, "-C", root, "mcp"];
         const server = { command: process.execPath, args };
         let command;
@@ -130,7 +130,8 @@ for (const agent of agents) {
             "--print",
             prompt,
             "--output-format",
-            "json",
+            "stream-json",
+            "--verbose",
             "--no-session-persistence",
             "--permission-mode",
             "dontAsk",
@@ -162,7 +163,7 @@ for (const agent of agents) {
         });
         const result =
           agent === "claude"
-            ? events.at(-1)
+            ? events.findLast((event) => event.type === "result")
             : events.findLast((event) => event.type === "turn.completed");
         const message =
           agent === "claude"
@@ -191,14 +192,41 @@ for (const agent of agents) {
                       response.exitCode !== 0
                     ? "sandbox-or-process-failure"
                     : undefined;
-        const toolCalls = events
-          .filter(
-            (event) =>
-              event.type === "item.completed" &&
-              event.item?.type === "mcp_tool_call" &&
-              event.item?.server === "shipwitness",
-          )
-          .map(({ item }) => ({ tool: item.tool, state: item.status }));
+        const toolCalls =
+          agent === "claude"
+            ? events.flatMap((event) => {
+                const blocks = event.message?.content;
+                if (!Array.isArray(blocks)) return [];
+                return blocks
+                  .filter(
+                    (block) =>
+                      block.type === "tool_use" &&
+                      block.name === "mcp__shipwitness__get_run",
+                  )
+                  .map((block) => ({
+                    tool: "get_run",
+                    state: events.some(
+                      (reply) =>
+                        Array.isArray(reply.message?.content) &&
+                        reply.message.content.some(
+                          (part) =>
+                            part.type === "tool_result" &&
+                            part.tool_use_id === block.id &&
+                            !part.is_error,
+                        ),
+                    )
+                      ? "completed"
+                      : "requested",
+                  }));
+              })
+            : events
+                .filter(
+                  (event) =>
+                    event.type === "item.completed" &&
+                    event.item?.type === "mcp_tool_call" &&
+                    event.item?.server === "shipwitness",
+                )
+                .map(({ item }) => ({ tool: item.tool, state: item.status }));
         let answer;
         try {
           answer = JSON.parse(
@@ -228,11 +256,9 @@ for (const agent of agents) {
           successful:
             Boolean(result) &&
             recordedEvidence &&
-            (agent !== "codex" ||
-              toolCalls.some(
-                ({ tool, state }) =>
-                  tool === "get_run" && state === "completed",
-              )) &&
+            toolCalls.some(
+              ({ tool, state }) => tool === "get_run" && state === "completed",
+            ) &&
             statuses.length === 2 &&
             statuses.every((status) => status === expected),
           defectDetections:

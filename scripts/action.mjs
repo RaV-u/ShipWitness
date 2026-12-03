@@ -16,9 +16,10 @@ if (
 )
   throw new Error("Project escapes the GitHub workspace");
 const cli = join(
-  process.env.SHIPWITNESS_ACTION_ROOT,
-  "packages",
-  "cli",
+  process.env.RUNNER_TEMP,
+  "shipwitness-cli",
+  "node_modules",
+  "shipwitness",
   "dist",
   "cli.js",
 );

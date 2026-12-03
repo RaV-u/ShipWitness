@@ -16,6 +16,14 @@ ShipWitness runs software verification locally and records the evidence behind a
 
 Requires Node.js 24 LTS. Install ShipWitness from npm, then run the first check in a project directory. The [GitHub release](https://github.com/saifmodan2006/ShipWitness/releases/tag/v0.1.1) also provides the tarball and its checksum.
 
+Try the first check from a project directory without a global install.
+
+```sh
+npx --yes shipwitness@0.1.1 verify --only secrets
+```
+
+For repeated use, install the CLI globally.
+
 ```sh
 npm install --global shipwitness@0.1.1
 shipwitness verify --only secrets
@@ -76,5 +84,7 @@ Use `--docker` to execute npm checks in disposable Linux containers with the net
 Read the [documentation site](https://saifmodan2006.github.io/ShipWitness/) for the CLI, Docker mode, configuration, agent hooks, GitHub Actions, and plugin integration. See [release instructions](RELEASE.md) and [contributor setup](CONTRIBUTING.md).
 
 See the [generated-code failure and fix demo](examples/ai-generated/README.md) and [measured benchmarks and test coverage](BENCHMARKS.md). MIT licensed.
+
+If you try ShipWitness on your own project, share your setup and observations in the [independent testing discussion](https://github.com/saifmodan2006/ShipWitness/discussions/5).
 
 ![60-second replay of a failed ShipWitness run and a successful rerun after the fix](docs/assets/verification-demo.gif)

@@ -1,11 +1,21 @@
 # Install and verify
 
-Use Node.js 24 LTS. Install ShipWitness from npm, then run the first check in a project directory.
+Use Node.js 24 LTS. Run the first check from a project directory.
+
+```sh
+npx --yes shipwitness@0.1.1 verify --only secrets
+```
+
+Install the CLI globally if you plan to use it regularly.
 
 ```sh
 npm install --global shipwitness@0.1.1
 shipwitness verify --only secrets
 ```
+
+Use `shipwitness init --interactive` to choose mandatory checks. For an agent, follow the [integration guides](./integrations/status) to set up the read-only MCP connection for one workspace.
+
+The published v0.1.1 package declares Node.js 24 or newer. An exploratory Windows smoke test on Node.js 22.23.5 passed the CLI verification, saved-evidence integrity check, and MCP startup. Node.js 22 remains outside the supported runtime range until dependencies and the full platform matrix are validated.
 
 To build from source, use pnpm 11.25.0.
 
