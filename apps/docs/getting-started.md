@@ -16,4 +16,6 @@ Open the local dashboard address printed by the last command. Pass the path to a
 
 For Playwright checks, install Chromium explicitly with `pnpm --filter shipwitness exec playwright install chromium`. On Linux, the Playwright `--with-deps` option installs the system browser dependencies.
 
+If your Linux distribution applies its browser sandbox profile to packaged Google Chrome, set `SHIPWITNESS_CHROMIUM_CHANNEL=chrome` to select that installation.
+
 To build an installable package, run `npm pack` inside `packages/cli` after the build. Install the resulting tarball using `npm install --global <tarball>`, then use the `shipwitness` command. The package has yet to be published to npm.

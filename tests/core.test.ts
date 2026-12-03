@@ -154,6 +154,15 @@ describe("verification", () => {
     await expect(readRun(root, "../outside")).rejects.toThrow();
   });
 
+  it("reads a run through an operator-selected alias to the project root", async () => {
+    const parent = await project();
+    const root = await project();
+    const alias = join(parent, "alias");
+    await symlink(root, alias, "junction");
+    const run = await verify(root, { only: ["secrets"] });
+    expect(await readRun(alias, run.id)).toMatchObject({ id: run.id });
+  });
+
   it("scopes compatible checks to Git changes and includes untracked files", async () => {
     const root = await project();
     const git = (...args: string[]) =>

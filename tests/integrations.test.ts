@@ -7,6 +7,7 @@ import { join, resolve } from "node:path";
 import { createInterface } from "node:readline";
 import { afterAll, describe, expect, it } from "vitest";
 import { verify } from "../packages/core/src/index.js";
+import { launchBrowser } from "../packages/core/src/browser.js";
 
 const cli = resolve("packages/cli/dist/cli.js");
 const children = new Set<ReturnType<typeof spawn>>();
@@ -156,6 +157,19 @@ it.skipIf(process.env.SHIPWITNESS_BROWSER_TESTS !== "1")(
         throw new Error("Fixture address unavailable");
       const url = `http://127.0.0.1:${address.port}`;
       const configuration = join(root, "shipwitness.json");
+      const browser = await launchBrowser();
+      try {
+        const page = await browser.newPage({
+          viewport: { width: 1440, height: 900 },
+        });
+        await page.goto(url);
+        await page.screenshot({
+          path: join(root, "baseline.png"),
+          animations: "disabled",
+        });
+      } finally {
+        await browser.close();
+      }
       await writeFile(
         configuration,
         JSON.stringify({ browser: { url: `${url}/broken`, selector: "main" } }),
@@ -176,21 +190,6 @@ it.skipIf(process.env.SHIPWITNESS_BROWSER_TESTS !== "1")(
           browser: { url, selector: "main", baseline: "baseline.png" },
         }),
       );
-      const { chromium } =
-        await import("../packages/core/node_modules/playwright/index.mjs");
-      const browser = await chromium.launch({ chromiumSandbox: true });
-      try {
-        const page = await browser.newPage({
-          viewport: { width: 1440, height: 900 },
-        });
-        await page.goto(url);
-        await page.screenshot({
-          path: join(root, "baseline.png"),
-          animations: "disabled",
-        });
-      } finally {
-        await browser.close();
-      }
       const accepted = await verify(
         root,
         { only: ["visual"] },

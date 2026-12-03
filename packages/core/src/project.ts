@@ -72,7 +72,8 @@ export async function workspacePath(
   ) {
     throw new Error("Expected a relative workspace path");
   }
-  let current = root;
+  const canonicalRoot = await realpath(root);
+  let current = canonicalRoot;
   for (const [index, part] of parts.entries()) {
     current = join(current, part);
     try {
@@ -84,7 +85,7 @@ export async function workspacePath(
       ) {
         throw new Error("Unexpected workspace file type");
       }
-      const difference = relative(root, await realpath(current));
+      const difference = relative(canonicalRoot, await realpath(current));
       if (
         difference === ".." ||
         difference.startsWith(`..${sep}`) ||

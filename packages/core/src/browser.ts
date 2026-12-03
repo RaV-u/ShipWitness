@@ -6,6 +6,25 @@ const viewports = [
   { width: 390, height: 844 },
 ];
 
+export async function launchBrowser(timeout = 30_000) {
+  const { chromium } = await import("playwright");
+  return chromium.launch({
+    channel:
+      process.env.SHIPWITNESS_CHROMIUM_CHANNEL === "chrome"
+        ? "chrome"
+        : undefined,
+    timeout,
+    chromiumSandbox: true,
+    env: Object.fromEntries(
+      Object.entries(process.env).filter(([name]) =>
+        /^(PATH|PATHEXT|SYSTEMROOT|WINDIR|COMSPEC|TEMP|TMP|TMPDIR|HOME|USERPROFILE|LOCALAPPDATA|APPDATA|DISPLAY|XAUTHORITY|XDG_RUNTIME_DIR|LANG)$/iu.test(
+          name,
+        ),
+      ),
+    ),
+  });
+}
+
 async function inspect(
   { project, options, signal, permissions, saveEvidence }: CheckContext,
   visual: boolean,
@@ -22,18 +41,7 @@ async function inspect(
     baseline.subarray(0, 8).toString("hex") !== "89504e470d0a1a0a"
   )
     throw new Error("Visual baseline must be a PNG file");
-  const { chromium } = await import("playwright");
-  const browser = await chromium.launch({
-    timeout: options.timeoutMs,
-    chromiumSandbox: true,
-    env: Object.fromEntries(
-      Object.entries(process.env).filter(([name]) =>
-        /^(PATH|PATHEXT|SYSTEMROOT|WINDIR|COMSPEC|TEMP|TMP|TMPDIR|HOME|USERPROFILE|LOCALAPPDATA|APPDATA|DISPLAY|XAUTHORITY|XDG_RUNTIME_DIR|LANG)$/iu.test(
-          name,
-        ),
-      ),
-    ),
-  });
+  const browser = await launchBrowser(options.timeoutMs);
   const close = () => {
     void browser.close().catch(() => undefined);
   };
