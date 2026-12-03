@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { Command, CommanderError, InvalidArgumentError } from "commander";
 import { realpath, writeFile } from "node:fs/promises";
-import { resolve } from "node:path";
+import { isAbsolute, resolve } from "node:path";
 declare const SHIPWITNESS_VERSION: string;
 
 const program = new Command()
@@ -265,6 +265,14 @@ program
   .command("mcp")
   .description("Serve verification tools over local stdio")
   .option(
+    "--project-root <absolute-path>",
+    "Bind MCP to an explicit absolute workspace",
+  )
+  .option(
+    "--registry",
+    "Require SHIPWITNESS_PROJECT_ROOT and restrict this server to read-only MCP tools",
+  )
+  .option(
     "--allow-execution",
     "Authorize the MCP client to execute previewed plans",
   )
@@ -277,9 +285,28 @@ program
     [],
   )
   .action(async (options) => {
+    const requested = options.registry
+      ? process.env.SHIPWITNESS_PROJECT_ROOT
+      : options.projectRoot;
+    if (
+      (options.registry || requested !== undefined) &&
+      (!requested || !isAbsolute(requested))
+    ) {
+      throw new Error("MCP requires an explicit absolute project root");
+    }
+    if (
+      options.registry &&
+      (options.projectRoot ||
+        options.allowExecution ||
+        options.approve ||
+        options.allowNetwork ||
+        options.allowOrigin.length)
+    ) {
+      throw new Error("The MCP Registry launcher is read-only");
+    }
     const { startMcp } = await import("./mcp.js");
     startMcp(
-      await root(),
+      requested ? await realpath(requested) : await root(),
       {
         commands: options.approve,
         network: options.allowNetwork,
@@ -312,6 +339,8 @@ try {
       "Run integrity check failed",
       "Evidence integrity check failed",
       "Legacy runs have no integrity manifest",
+      "MCP requires an explicit absolute project root",
+      "The MCP Registry launcher is read-only",
     ]);
     process.stderr.write(
       `shipwitness: ${safeErrors.has(message) ? message : "Could not complete the request. Check the project path, configuration, and command options."}\n`,

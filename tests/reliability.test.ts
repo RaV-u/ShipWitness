@@ -246,7 +246,21 @@ it("classifies optional, unsafe, unsupported and missing checks accurately", asy
     ["failed", "passed"],
     ["failed", "passed"],
   ]);
-  await writeFile(join(root, "file.bin"), Buffer.alloc(256_001));
+  await writeFile(join(root, "package-lock.json"), "x".repeat(500_000));
+  expect((await verify(root, { only: ["secrets"] })).results[0]?.status).toBe(
+    "passed",
+  );
+  await writeFile(
+    join(root, "package-lock.json"),
+    ["x".repeat(500_000), "ghp_", "a".repeat(25)]
+      .join(" ")
+      .replace("ghp_ ", "ghp_"),
+  );
+  expect((await verify(root, { only: ["secrets"] })).results[0]?.status).toBe(
+    "failed",
+  );
+  await unlink(join(root, "package-lock.json"));
+  await writeFile(join(root, "file.bin"), Buffer.alloc(2_000_001));
   expect((await verify(root, { only: ["secrets"] })).results[0]?.status).toBe(
     "error",
   );

@@ -1,0 +1,104 @@
+name: Publish ShipWitness
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Reviewed release tag on this main revision, such as v0.1.1
+        required: true
+        type: string
+      publish:
+        description: Publish to npm and the MCP Registry
+        default: false
+        type: boolean
+permissions:
+  contents: read
+concurrency:
+  group: shipwitness-release
+jobs:
+  quality:
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/ci.yml
+  package:
+    needs: quality
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 11.25.0
+      - name: Verify tag and manifest
+        env:
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: |
+          node scripts/release-check.mjs "$RELEASE_TAG"
+          test "$(git rev-parse "refs/tags/$RELEASE_TAG^{commit}")" = "$GITHUB_SHA"
+          bash scripts/install-mcp-publisher.sh "$RUNNER_TEMP/publisher"
+          "$RUNNER_TEMP/publisher/mcp-publisher" validate server.json
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter shipwitness... run build
+      - run: node scripts/package-smoke.mjs
+      - run: |
+          mkdir release
+          npm pack --ignore-scripts --pack-destination "$GITHUB_WORKSPACE/release" ./packages/cli
+          cp server.json "$RUNNER_TEMP/publisher/mcp-publisher" release/
+          (cd release && sha256sum shipwitness-*.tgz server.json mcp-publisher > SHA256SUMS)
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: shipwitness-release
+          path: release/
+          if-no-files-found: error
+  publish:
+    if: inputs.publish
+    needs: package
+    runs-on: ubuntu-latest
+    environment: npm-release
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: shipwitness-release
+      - name: Publish or verify the matching npm version
+        run: |
+          sha256sum -c SHA256SUMS
+          npm install --global npm@11.19.0 --ignore-scripts
+          name=$(node -p 'require("./server.json").packages[0].identifier')
+          version=$(node -p 'require("./server.json").version')
+          hash="sha512-$(openssl dgst -sha512 -binary "$name-$version.tgz" | openssl base64 -A)"
+          href="https://registry.npmjs.org/$name/$version"
+          status=$(curl --silent --show-error --output metadata.json --write-out '%{http_code}' "$href")
+          if [ "$status" = 404 ]; then
+            npm publish "./$name-$version.tgz" --access public --provenance --ignore-scripts
+          elif [ "$status" != 200 ]; then
+            exit 1
+          fi
+          curl --fail --silent --show-error --retry 60 --retry-all-errors --retry-delay 10 "$href" -o metadata.json
+          test "$(node -p 'require("./metadata.json").dist.integrity')" = "$hash"
+          mkdir "$RUNNER_TEMP/consumer"
+          npm install --prefix "$RUNNER_TEMP/consumer" --ignore-scripts "$name@$version"
+          test "$(node "$RUNNER_TEMP/consumer/node_modules/$name/dist/cli.js" --version)" = "$version"
+      - name: Publish and verify MCP Registry listing
+        run: |
+          chmod +x mcp-publisher
+          name=$(node -p 'encodeURIComponent(require("./server.json").name)')
+          version=$(node -p 'require("./server.json").version')
+          href="https://registry.modelcontextprotocol.io/v0.1/servers/$name/versions/$version"
+          status=$(curl --silent --show-error --output listing.json --write-out '%{http_code}' "$href")
+          if [ "$status" = 404 ]; then
+            ./mcp-publisher login github-oidc
+            ./mcp-publisher publish server.json
+          elif [ "$status" != 200 ]; then
+            exit 1
+          fi
+          curl --fail --silent --show-error --retry 5 --retry-all-errors "$href" -o listing.json
+          node -e 'const a=require("./server.json"), b=require("./listing.json").server; if(b?.name!==a.name||b.version!==a.version||b.packages?.[0]?.identifier!==a.packages[0].identifier) process.exit(1)'

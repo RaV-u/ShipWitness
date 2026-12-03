@@ -33,6 +33,27 @@ function start(args: string[]) {
 }
 
 describe("built CLI integrations", () => {
+  it("requires an absolute root and refuses elevated permissions in registry mode", async () => {
+    const root = await fixture();
+    const launch = (extra: string[], value?: string) => {
+      const env = { ...process.env, SHIPWITNESS_PROJECT_ROOT: value };
+      return spawnSync(process.execPath, [cli, "mcp", "--registry", ...extra], {
+        encoding: "utf8",
+        env,
+        timeout: 10_000,
+      });
+    };
+    for (const [extra, value] of [
+      [[], undefined],
+      [[], "."],
+      [["--allow-execution"], root],
+    ] as const) {
+      const refusal = launch([...extra], value);
+      expect(refusal.status).toBe(2);
+      expect(refusal.stdout).toBe("");
+      expect(refusal.stderr).toMatch(/absolute project root|read-only/u);
+    }
+  }, 30_000);
   it("blocks stale completion evidence after the same file changes again", async () => {
     const root = await fixture();
     const git = (...args: string[]) =>

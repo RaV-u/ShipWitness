@@ -1,5 +1,13 @@
 # MCP and agent skills
 
+## Choose a client
+
+- [Claude Code](integrations/claude-code), [Codex](integrations/codex), or [Cursor](integrations/cursor)
+- [Gemini CLI](integrations/gemini), [OpenCode](integrations/opencode), or [GitHub Copilot in VS Code](integrations/copilot)
+- [Windsurf](integrations/windsurf), [Cline](integrations/cline), or [Roo Code](integrations/roo-code)
+
+See the [versioned compatibility matrix](integrations/status) for the distinction between configuration examples, protocol tests and live agent runs.
+
 Add the local Node executable as a stdio server. The default mode provides detection, listing, plans, run summaries, evidence metadata, historical comparison and policy evaluation.
 
 ```toml

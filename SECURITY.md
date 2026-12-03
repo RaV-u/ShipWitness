@@ -13,3 +13,11 @@ Endpoint verification restricts protocols and requires HTTP origin approval. Bro
 Reports omit response bodies and credential matches. Redaction hides known environment values and common credential forms in script logs. Arbitrary output can still encode unknown secrets. Visual testing stores raw PNGs. Keep run storage local and review evidence before sharing it. The GitHub Action uploads sanitized check metadata only.
 
 The dashboard binds to IPv4 loopback and checks the Host header. Anyone with local access can view the dashboard on that machine. MCP uses stdio, fixes the root at startup, and withholds raw logs and screenshot pixels. Only grant MCP execution permissions to a trusted client. No telemetry is sent by ShipWitness.
+
+## Container mode and evidence integrity
+
+The optional Docker runner copies a bounded npm workspace snapshot into a disposable volume. It excludes common credential files and symlinks. Scripts run without network access as UID 1000, with a read-only container root, dropped capabilities and CPU, memory and process limits. The workspace volume is writable and has no separate disk quota. A Docker daemon with stronger resource policies or a disposable VM is appropriate for hostile code.
+
+When explicitly approved, dependency installation runs in a separate container with network access and npm lifecycle scripts disabled. Use reviewed lockfiles and external network policy for that step.
+
+The registry launcher requires an absolute `SHIPWITNESS_PROJECT_ROOT` and refuses execution or network flags. Report SHA-256 hashes detect changes against an independently trusted checksum. A process with write access to both the report and its hashes can replace both. `report --share` omits raw output, images and requirement names.

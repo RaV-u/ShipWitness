@@ -1,6 +1,7 @@
 {
   "name": "shipwitness",
-  "version": "0.1.0",
+  "version": "0.1.1",
+  "mcpName": "io.github.saifmodan2006/shipwitness",
   "description": "Local-first verification for AI-generated software",
   "type": "module",
   "license": "MIT",

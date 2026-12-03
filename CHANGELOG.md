@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.1
+
+- Added a read-only MCP Registry launcher with an explicitly configured workspace.
+- Raised the bounded secret scan limit to cover larger lockfiles and JavaScript bundles.
+- Added a reviewed release workflow and per-agent installation guides.
+
 ## 0.1.0
 
 - Added a local verification CLI with evidence collection and mandatory release policies.

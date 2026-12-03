@@ -39,3 +39,15 @@ https://github.com/saifmodan2006/ShipWitness
 ShipWitness is a local-first verification CLI for release checks. Start with the example, inspect the saved report, and try a small project with `shipwitness verify --only secrets`. If your project uses an uncommon package manager, monorepo layout, or release policy, a minimal reproduction would help improve coverage.
 
 https://saifmodan2006.github.io/ShipWitness/
+
+## Product Hunt
+
+**Tagline** Local release evidence for software built with coding agents.
+
+ShipWitness records which checks ran, which passed, and why a release gate failed. Install its CLI from npm, run it inside a project, and inspect the evidence in a local dashboard. The release includes a real generated-code demo and reproducible benchmark results.
+
+## DEV Community
+
+**Title** From a failing test to release evidence with ShipWitness
+
+Start with the generated pricing demo and run its mandatory test against the broken implementation. Inspect the failed run, apply the rate fix, and rerun the same test. Compare the before and after evidence. The repository publishes both reports, the reproduction commands, and the limits of what the benchmark measures.

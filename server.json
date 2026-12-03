@@ -1,0 +1,33 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.saifmodan2006/shipwitness",
+  "title": "ShipWitness",
+  "description": "Inspect local software verification plans, results, and evidence.",
+  "version": "0.1.1",
+  "websiteUrl": "https://saifmodan2006.github.io/ShipWitness/",
+  "repository": {
+    "url": "https://github.com/saifmodan2006/ShipWitness",
+    "source": "github"
+  },
+  "packages": [
+    {
+      "registryType": "npm",
+      "registryBaseUrl": "https://registry.npmjs.org",
+      "identifier": "shipwitness",
+      "version": "0.1.1",
+      "runtimeHint": "npx",
+      "transport": { "type": "stdio" },
+      "packageArguments": [
+        { "type": "positional", "value": "mcp" },
+        { "type": "positional", "value": "--registry" }
+      ],
+      "environmentVariables": [
+        {
+          "name": "SHIPWITNESS_PROJECT_ROOT",
+          "description": "Absolute path to a workspace you authorize ShipWitness to inspect.",
+          "isRequired": true
+        }
+      ]
+    }
+  ]
+}

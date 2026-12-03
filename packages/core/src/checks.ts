@@ -222,12 +222,19 @@ async function scanSecrets({
   } else await walk("", 0);
   let matches = 0;
   let omitted = 0;
+  let binary = 0;
+  let scannedBytes = 0;
   for (const file of files) {
     signal.throwIfAborted();
     try {
-      const data = await readWorkspace(project.root, file, 256_000);
-      if (!data.includes(0) && secretPattern.test(data.toString("utf8")))
-        matches++;
+      const data = await readWorkspace(project.root, file, 2_000_000);
+      scannedBytes += data.length;
+      if (scannedBytes > 100_000_000) {
+        truncated = true;
+        break;
+      }
+      if (data.includes(0)) binary++;
+      else if (secretPattern.test(data.toString("utf8"))) matches++;
     } catch (error) {
       if (!missing(error)) omitted++;
     }
@@ -236,7 +243,7 @@ async function scanSecrets({
   return {
     status,
     message:
-      `${matches} file(s) matched credential patterns among ${files.length} candidates. ${omitted} unreadable or oversized. ${truncated ? "Scan limit reached." : ""}`.trim(),
+      `${matches} file(s) matched credential patterns among ${files.length} candidates. ${binary} binary. ${omitted} unreadable or oversized. ${truncated ? "Scan limit reached." : ""}`.trim(),
   };
 }
 
