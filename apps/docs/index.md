@@ -2,8 +2,8 @@
 layout: home
 hero:
   name: ShipWitness
-  text: AI writes. ShipWitness verifies.
-  tagline: Run release checks locally and keep the evidence.
+  text: Release checks you can replay.
+  tagline: Run your project's checks locally and keep the evidence for your next release.
   actions:
     - theme: brand
       text: Get started

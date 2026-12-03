@@ -1,15 +1,96 @@
 :root {
-  --vp-c-brand-1: #176840;
-  --vp-c-brand-2: #1b7248;
-  --vp-c-brand-3: #176840;
-  --vp-c-brand-soft: #def5e6;
+  --vp-c-bg: #f7f6f2;
+  --vp-c-bg-alt: #eeede7;
+  --vp-c-bg-elv: #fffefa;
+  --vp-c-bg-soft: #eeede7;
+  --vp-c-divider: #d9d7cd;
+  --vp-c-border: #d9d7cd;
+  --vp-c-text-1: #20211f;
+  --vp-c-text-2: #595b56;
+  --vp-c-brand-1: #2449db;
+  --vp-c-brand-2: #284aca;
+  --vp-c-brand-3: #2141c1;
+  --vp-c-brand-soft: #e7ebfb;
   --vp-home-hero-name-color: var(--vp-c-brand-1);
 }
 .dark {
-  --vp-c-brand-1: #87e9b6;
-  --vp-c-brand-2: #a5f0c9;
-  --vp-c-brand-3: #1e6747;
-  --vp-c-brand-soft: #1d382a;
-  --vp-c-bg: #101513;
-  --vp-c-bg-alt: #141b17;
+  --vp-c-bg: #181a20;
+  --vp-c-bg-alt: #14161c;
+  --vp-c-bg-elv: #21242c;
+  --vp-c-bg-soft: #242730;
+  --vp-c-divider: #3b404d;
+  --vp-c-border: #3b404d;
+  --vp-c-text-1: #edede9;
+  --vp-c-text-2: #b7bcc7;
+  --vp-c-brand-1: #a8bbff;
+  --vp-c-brand-2: #bdccff;
+  --vp-c-brand-3: #3759c7;
+  --vp-c-brand-soft: #293456;
+}
+.VPNavBarTitle .logo {
+  width: 28px;
+  height: 28px;
+}
+.VPNavBarTitle .title {
+  letter-spacing: -0.035em;
+  font-weight: 720;
+}
+.VPHome .VPHero .name {
+  font-size: 20px;
+  line-height: 1.25;
+  letter-spacing: -0.036em;
+  margin-bottom: 13px;
+}
+.VPHero .text {
+  letter-spacing: -0.05em;
+}
+.VPHero .tagline {
+  font-size: 18px;
+}
+.VPHome .VPButton.medium {
+  border-radius: 4px;
+}
+.VPHome .VPHero .image {
+  order: 1;
+  margin: 25px 0 0;
+}
+.VPHome .VPHero .image-container {
+  width: 100%;
+  height: auto;
+  transform: none;
+}
+.quick-verify {
+  width: min(100%, 460px);
+  background: var(--vp-c-bg-elv);
+  border: 1px solid var(--vp-c-divider);
+  border-left: 4px solid var(--vp-c-brand-1);
+  text-align: left;
+}
+.quick-verify h2 {
+  padding: 14px 17px;
+  font-size: 13px;
+  font-weight: 650;
+  border-bottom: 1px solid var(--vp-c-divider);
+}
+.quick-verify pre {
+  margin: 0;
+  padding: 16px 17px;
+  font: 13px/1.85 var(--vp-font-family-mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+@media (min-width: 960px) {
+  .VPHome .VPHero .image {
+    margin: 0 0 0 36px;
+  }
+}
+.VPFeatures .VPFeature {
+  padding-top: 18px;
+  border: 0;
+  border-top: 1px solid var(--vp-c-divider);
+  border-radius: 0;
+  background: transparent;
+}
+.VPFeatures .VPFeature .box {
+  padding: 0 6px 8px 0;
 }

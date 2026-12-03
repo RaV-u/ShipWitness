@@ -12,29 +12,46 @@ import {
   GitCommitHorizontal,
   History,
   House,
+  Menu,
   Moon,
   RefreshCw,
   Settings,
   ShieldCheck,
   Sun,
-  Timer,
+  X,
 } from "lucide-react";
 import type { StoredRun } from "@shipwitness/core";
 import { Button } from "./button";
 import "@fontsource-variable/geist/wght.css";
 import "./style.css";
 
-const navigation = [
-  { id: "overview", title: "Overview", icon: House },
-  { id: "runs", title: "Verification runs", icon: ClipboardList },
-  { id: "failed", title: "Failed checks", icon: CircleAlert },
-  { id: "evidence", title: "Evidence", icon: FileText },
-  { id: "screenshots", title: "Screenshots", icon: Camera },
-  { id: "security", title: "Security findings", icon: ShieldCheck },
-  { id: "history", title: "History", icon: History },
-  { id: "configuration", title: "Configuration", icon: FileCheck2 },
-  { id: "settings", title: "Settings", icon: Settings },
+const groups = [
+  {
+    title: "Verification",
+    links: [
+      { id: "overview", title: "Overview", icon: House },
+      { id: "runs", title: "Verification runs", icon: ClipboardList },
+      { id: "failed", title: "Failed checks", icon: CircleAlert },
+      { id: "history", title: "History", icon: History },
+    ],
+  },
+  {
+    title: "Evidence",
+    links: [
+      { id: "evidence", title: "Check evidence", icon: FileText },
+      { id: "screenshots", title: "Screenshots", icon: Camera },
+      { id: "security", title: "Security findings", icon: ShieldCheck },
+    ],
+  },
+  {
+    title: "Workspace",
+    links: [
+      { id: "configuration", title: "Configuration", icon: FileCheck2 },
+      { id: "settings", title: "Settings", icon: Settings },
+    ],
+  },
 ] as const;
+const navigation = [...groups[0].links, ...groups[1].links, ...groups[2].links];
 type Page = (typeof navigation)[number]["id"];
 type Result = StoredRun["results"][number];
 type Plan = {
@@ -67,6 +84,11 @@ function Checks({ results, empty }: { results: Result[]; empty: string }) {
   if (!results.length) return <p className="empty">{empty}</p>;
   return (
     <div className="checks">
+      <div className="check-labels" aria-hidden="true">
+        <span>Check</span>
+        <span>Result</span>
+        <span>Elapsed</span>
+      </div>
       {results.map((result) => (
         <details key={result.id}>
           <summary>
@@ -94,12 +116,16 @@ function Dashboard() {
   const [plan, setPlan] = useState<Plan>();
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [theme, setTheme] = useState(() =>
-    localStorage.getItem("shipwitness-theme") === "light" ? "light" : "dark",
+    localStorage.getItem("shipwitness-theme") === "dark" ? "dark" : "light",
   );
   const page: Page = pageFromHash();
   const active = runs.find(({ id }) => id === route.split("/")[1]) ?? runs[0];
   const results = active?.results ?? [];
+  const passed = results.filter(({ status }) => status === "passed").length;
+  const failed = results.filter(unsuccessful).length;
+  const skipped = results.length - passed - failed;
   const header = navigation.find(({ id }) => id === page)?.title;
   const refresh = useCallback(async () => {
     setLoading(true);
@@ -115,7 +141,10 @@ function Dashboard() {
     setLoading(false);
   }, []);
   useEffect(() => {
-    const hash = () => setRoute(location.hash);
+    const hash = () => {
+      setRoute(location.hash);
+      setMenuOpen(false);
+    };
     window.addEventListener("hashchange", hash);
     void refresh();
     return () => window.removeEventListener("hashchange", hash);
@@ -125,10 +154,10 @@ function Dashboard() {
     localStorage.setItem("shipwitness-theme", theme);
   }, [theme]);
 
-  function runList() {
+  function runList(limit = runs.length) {
     return (
       <div className="run-list">
-        {runs.map((run) => (
+        {runs.slice(0, limit).map((run) => (
           <a key={run.id} href={`#runs/${run.id}`} className="run-link">
             <div>
               <strong>{date(run.startedAt)}</strong>
@@ -211,45 +240,60 @@ function Dashboard() {
     if (page === "overview")
       return (
         <>
-          <div className="metrics">
-            <div className="metric">
-              <div>
-                <ShieldCheck /> Release policy
+          <section className="run-summary" aria-label="Latest run summary">
+            <div className="metrics">
+              <div className="metric">
+                <span className="label">Release policy</span>
+                <strong
+                  className={active.policy.passed ? "positive" : "negative"}
+                >
+                  {active.policy.passed ? "Passed" : "Failed"}
+                </strong>
+                <small>
+                  {active.policy.unmet.length
+                    ? `${active.policy.unmet.length} unmet mandatory checks`
+                    : "No unmet mandatory checks"}
+                </small>
               </div>
-              <strong
-                className={active.policy.passed ? "positive" : "negative"}
-              >
-                {active.policy.passed ? "Passed" : "Failed"}
-              </strong>
-              <small>{active.policy.unmet.length} unmet mandatory checks</small>
-            </div>
-            <div className="metric">
-              <div>
-                <Activity /> Checks passed
+              <div className="metric">
+                <span className="label">Checks passed</span>
+                <strong>
+                  {passed}
+                  <span> / {results.length}</span>
+                </strong>
+                <small>
+                  {failed} unsuccessful · {skipped} skipped
+                </small>
               </div>
-              <strong>
-                {results.filter(({ status }) => status === "passed").length}
-                <span> / {results.length}</span>
-              </strong>
-              <small>{results.filter(unsuccessful).length} unsuccessful</small>
-            </div>
-            <div className="metric">
-              <div>
-                <Timer /> Duration
+              <div className="metric">
+                <span className="label">Duration</span>
+                <strong>{time(active.durationMs)}</strong>
+                <small>{date(active.startedAt)}</small>
               </div>
-              <strong>{time(active.durationMs)}</strong>
-              <small>{date(active.startedAt)}</small>
             </div>
-          </div>
+            {results.length > 0 && (
+              <div className="outcome-strip" aria-hidden="true">
+                {results.map(({ id, status }) => (
+                  <span
+                    key={id}
+                    data-status={status}
+                    title={`${id}: ${status}`}
+                  />
+                ))}
+              </div>
+            )}
+          </section>
           <div className="overview-columns">
             <section className="panel">
               <div className="panel-head">
                 <div>
                   <h2>Latest verification</h2>
                   <small>
-                    <GitCommitHorizontal size={14} />{" "}
-                    {active.commit?.slice(0, 8) ?? "No Git commit"} ·{" "}
-                    {active.manager}
+                    <GitCommitHorizontal size={14} />
+                    <code>
+                      {active.commit?.slice(0, 8) ?? active.id.slice(0, 8)}
+                    </code>{" "}
+                    · {active.manager}
                   </small>
                 </div>
                 <Button asChild variant="outline">
@@ -260,7 +304,7 @@ function Dashboard() {
               </div>
               <Checks results={results} empty="No checks recorded." />
             </section>
-            <section className="panel">
+            <section className="panel requirements-panel">
               <h2>Requirements</h2>
               {active.requirements.length ? (
                 <ul className="requirements">
@@ -285,7 +329,7 @@ function Dashboard() {
           </div>
           <section className="panel">
             <h2>Recent runs</h2>
-            {runList()}
+            {runList(3)}
           </section>
         </>
       );
@@ -390,22 +434,37 @@ function Dashboard() {
         Skip to content
       </a>
       <aside className="sidebar">
-        <a className="brand" href="#overview">
-          <img src="/shield.svg" alt="" />
-          <span>
-            ShipWitness<small>Verification workspace</small>
-          </span>
-        </a>
-        <nav aria-label="Dashboard">
-          {navigation.map(({ id, title, icon: Icon }) => (
-            <a
-              key={id}
-              href={`#${id}`}
-              aria-current={page === id ? "page" : undefined}
-            >
-              <Icon size={17} aria-hidden="true" />
-              {title}
-            </a>
+        <div className="sidebar-top">
+          <a className="brand" href="#overview">
+            <img src="/mark.svg" alt="" />
+            <span>ShipWitness</span>
+          </a>
+          <Button
+            className="menu-toggle"
+            variant="outline"
+            aria-label={menuOpen ? "Close navigation" : "Open navigation"}
+            aria-expanded={menuOpen}
+            aria-controls="dashboard-nav"
+            onClick={() => setMenuOpen(!menuOpen)}
+          >
+            {menuOpen ? <X size={18} /> : <Menu size={18} />}
+          </Button>
+        </div>
+        <nav aria-label="Dashboard" id="dashboard-nav" data-open={menuOpen}>
+          {groups.map(({ title: group, links }) => (
+            <div className="nav-group" key={group}>
+              <p className="label">{group}</p>
+              {links.map(({ id, title, icon: Icon }) => (
+                <a
+                  key={id}
+                  href={`#${id}`}
+                  aria-current={page === id ? "page" : undefined}
+                >
+                  <Icon size={17} aria-hidden="true" />
+                  {title}
+                </a>
+              ))}
+            </div>
           ))}
         </nav>
         <div className="local">
@@ -416,15 +475,13 @@ function Dashboard() {
         <header>
           <div>
             <h1>{header}</h1>
-            {page === "overview" && (
-              <p>Verification evidence for this workspace.</p>
-            )}
           </div>
           <div className="actions">
             <Button
               variant="outline"
               onClick={() => setTheme(theme === "light" ? "dark" : "light")}
               aria-label="Toggle color theme"
+              title="Toggle color theme"
             >
               {theme === "light" ? <Moon size={16} /> : <Sun size={16} />}
             </Button>

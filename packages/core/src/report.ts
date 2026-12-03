@@ -127,7 +127,7 @@ export function htmlReport(run: StoredRun): string {
   const rows = run.results
     .map(
       (result) =>
-        `<tr><th scope="row">${escape(result.id)}</th><td>${result.status}</td><td>${result.durationMs} ms</td><td>${escape(result.message)}${result.log ? `<details><summary>Log</summary><pre>${escape(result.log)}</pre></details>` : ""}${result.evidence?.length ? `<p>Evidence files: ${escape(result.evidence.join(", "))}</p>` : ""}</td></tr>`,
+        `<tr><th scope="row">${escape(result.id)}</th><td><span class="status ${result.status}">${result.status}</span></td><td class="time">${result.durationMs} ms</td><td>${escape(result.message)}${result.log ? `<details><summary>Log</summary><pre>${escape(result.log)}</pre></details>` : ""}${result.evidence?.length ? `<p>Evidence files: ${escape(result.evidence.join(", "))}</p>` : ""}</td></tr>`,
     )
     .join("");
   const requirements = run.requirements
@@ -136,5 +136,44 @@ export function htmlReport(run: StoredRun): string {
         `<li>${escape(item.id)}: ${item.passed ? "passed" : "unmet"} (${escape(item.checks.join(", "))})</li>`,
     )
     .join("");
-  return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>ShipWitness verification</title><style>body{font:1rem system-ui;max-width:74rem;margin:2rem auto;padding:0 1rem;color:#172620}table{width:100%;border-collapse:collapse;text-align:left}th,td{padding:.6rem;border-bottom:1px solid #bbcfc5}pre{white-space:pre-wrap;overflow-wrap:anywhere}</style><main><h1>ShipWitness verification</h1><p>Run ${run.id} · ${escape(run.startedAt)}</p><p>Release policy: ${run.policy.passed ? "passed" : "failed"}${run.policy.unmet.length ? ` · ${escape(run.policy.unmet.join(", "))}` : ""}</p><p>Commit ${escape(run.commit ?? "unavailable")} · ${run.durationMs} ms</p><table><thead><tr><th scope="col">Check</th><th scope="col">Status</th><th scope="col">Time</th><th scope="col">Evidence summary</th></tr></thead><tbody>${rows}</tbody></table><h2>Requirements</h2><ul>${requirements}</ul></main></html>`;
+  return `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>ShipWitness verification</title>
+  <style>
+    :root{color-scheme:light;--canvas:#f7f6f2;--paper:#fffefa;--wash:#eeede7;--line:#d9d7cd;--ink:#20211f;--muted:#595b56;--accent:#2449db;--good:#226347;--bad:#a62f39;--warn:#805700}
+    @media(prefers-color-scheme:dark){:root{color-scheme:dark;--canvas:#181a20;--paper:#21242c;--wash:#2a2d37;--line:#3b404d;--ink:#edede9;--muted:#b7bcc7;--accent:#a8bbff;--good:#8cdbad;--bad:#ffa2a5;--warn:#e5c480}}
+    body{font:1rem/1.5 system-ui,sans-serif;background:var(--canvas);color:var(--ink);margin:0}
+    main{max-width:68rem;margin:auto;padding:clamp(1rem,5vw,3rem)}
+    header{border-bottom:1px solid var(--line);padding-bottom:1rem}
+    h1{font-size:clamp(2rem,6vw,3.5rem);letter-spacing:-.065em;line-height:1;margin:.45rem 0}
+    h2{font-size:1.17rem;letter-spacing:-.02em;margin:1.8rem 0 .65rem}
+    .brand{font-size:.85rem;font-weight:700;color:var(--accent)}
+    .meta{font-size:.82rem;color:var(--muted);overflow-wrap:anywhere}
+    .policy{background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--accent);padding:1rem;margin:1.2rem 0}
+    .policy h2{margin:0}.policy p{margin:.45rem 0 0;color:var(--muted)}
+    .status{font-weight:650;color:var(--muted)}
+    .passed{color:var(--good)}.failed,.error{color:var(--bad)}.timeout{color:var(--warn)}
+    .table{overflow-x:auto;border:1px solid var(--line);background:var(--paper)}
+    table{border-collapse:collapse;text-align:left;width:100%;font-size:.9rem}
+    th,td{padding:.6rem .75rem;border-bottom:1px solid var(--line);vertical-align:top}
+    thead{background:var(--wash)}tbody tr:last-child>*{border-bottom:0}
+    .time{white-space:nowrap;font-variant-numeric:tabular-nums}
+    details{margin-top:.4rem}summary{cursor:pointer;color:var(--accent)}
+    pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--wash);padding:.6rem}
+    :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+  </style>
+</head>
+<body><main>
+  <header><span class="brand">ShipWitness</span><h1>Verification report</h1>
+    <p class="meta">Run <code>${run.id}</code> · <time datetime="${escape(run.startedAt)}">${escape(run.startedAt)}</time><br>Commit <code>${escape(run.commit ?? "unavailable")}</code> · ${run.durationMs} ms</p>
+  </header>
+  <section class="policy"><h2>Release policy <span class="status ${run.policy.passed ? "passed" : "failed"}">${run.policy.passed ? "passed" : "failed"}</span></h2>
+  ${run.policy.unmet.length ? `<p>Unmet checks: ${escape(run.policy.unmet.join(", "))}</p>` : ""}
+  </section>
+  <h2>Checks</h2><div class="table" tabindex="0" role="region" aria-label="Check results">
+  <table><thead><tr><th scope="col">Check</th><th scope="col">Status</th><th scope="col">Elapsed</th><th scope="col">Evidence summary</th></tr></thead><tbody>${rows}</tbody></table>
+  </div><h2>Requirements</h2>${requirements ? `<ul>${requirements}</ul>` : '<p class="meta">No requirements mapped.</p>'}
+</main></body></html>`;
 }

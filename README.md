@@ -4,7 +4,7 @@
 
 ShipWitness runs software verification locally and records the evidence behind a release decision. Use it to check a project before merging, deploying, or claiming a task is complete.
 
-![ShipWitness dashboard showing three passing checks and two verified requirements from the working example](docs/assets/dashboard.png)
+![ShipWitness dashboard showing three passing checks, two skipped checks, and two verified requirements from the working example](docs/assets/dashboard.png)
 
 ## Quick start
 

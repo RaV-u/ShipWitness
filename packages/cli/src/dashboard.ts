@@ -67,7 +67,7 @@ export async function startDashboard(root: string, port: number) {
       }
       const file = path === "/" ? "index.html" : path.slice(1);
       if (
-        !/^(?:index\.html|shield\.svg|assets\/[a-zA-Z0-9_.-]+\.(?:css|js|woff2?))$/u.test(
+        !/^(?:index\.html|mark\.svg|assets\/[a-zA-Z0-9_.-]+\.(?:css|js|woff2?))$/u.test(
           file,
         )
       )

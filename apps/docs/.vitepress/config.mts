@@ -1,10 +1,17 @@
 import { defineConfig } from "vitepress";
+import { fileURLToPath } from "node:url";
 
 export default defineConfig({
   title: "ShipWitness",
   description: "AI writes. ShipWitness verifies.",
   base: "/ShipWitness/",
+  vite: {
+    publicDir: fileURLToPath(
+      new URL("../../dashboard/public", import.meta.url),
+    ),
+  },
   head: [
+    ["link", { rel: "icon", href: "/ShipWitness/mark.svg" }],
     [
       "meta",
       {
@@ -16,6 +23,7 @@ export default defineConfig({
     ["meta", { name: "twitter:card", content: "summary_large_image" }],
   ],
   themeConfig: {
+    logo: "/mark.svg",
     nav: [
       { text: "Guide", link: "/getting-started" },
       { text: "Reference", link: "/configuration" },
