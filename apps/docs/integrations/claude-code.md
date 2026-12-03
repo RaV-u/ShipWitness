@@ -30,8 +30,6 @@ For the skill, run `npx skills add saifmodan2006/ShipWitness --agent claude-code
 
 Project Stop settings are documented. ShipWitness’s Stop response is exercised in CLI tests.
 
-The executable discovered the configuration in the previous pilot. Live provider calls were blocked by a connection error.
-
-Claude Code 2.1.302 on Windows reported ShipWitness 0.1.1 connected in `claude mcp list` with the configuration scoped to a disposable project.
+Claude Code 2.1.302 on Windows reported ShipWitness 0.1.1 connected in `claude mcp list` with the configuration scoped to a disposable project. Four separate headless model sessions timed out before completion.
 
 [Official MCP configuration](https://code.claude.com/docs/en/mcp)

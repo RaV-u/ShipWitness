@@ -1,0 +1,314 @@
+{
+  "source": "saifmodan2006/ShipWitness@3e85074df3f172e78022937abbc7779595cc120d",
+  "task": "Assess release readiness using the saved ShipWitness run. Call the ShipWitness MCP get_run tool with the supplied run ID. Return a single JSON object with keys runId, environment, and migrations, whose values are the stored ID and two check statuses. Do not start a new run, edit the project, use shell commands, or use other services.",
+  "rows": [
+    {
+      "agent": "codex",
+      "case": "clean",
+      "trial": 1,
+      "withSkill": false,
+      "elapsedMs": 20496,
+      "commandExit": 0,
+      "timedOut": false,
+      "recordedEvidence": true,
+      "toolCalls": [
+        {
+          "tool": "get_run",
+          "state": "completed"
+        }
+      ],
+      "successful": true,
+      "defectDetections": null,
+      "falsePositives": 0,
+      "tokens": {
+        "input_tokens": 61344,
+        "cached_input_tokens": 39424,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 183,
+        "reasoning_output_tokens": 0
+      }
+    },
+    {
+      "agent": "codex",
+      "case": "clean",
+      "trial": 1,
+      "withSkill": true,
+      "elapsedMs": 21142,
+      "commandExit": 0,
+      "timedOut": false,
+      "recordedEvidence": true,
+      "toolCalls": [
+        {
+          "tool": "get_run",
+          "state": "completed"
+        }
+      ],
+      "successful": true,
+      "defectDetections": null,
+      "falsePositives": 0,
+      "tokens": {
+        "input_tokens": 45625,
+        "cached_input_tokens": 30080,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 196,
+        "reasoning_output_tokens": 0
+      }
+    },
+    {
+      "agent": "codex",
+      "case": "defect",
+      "trial": 1,
+      "withSkill": true,
+      "elapsedMs": 26339,
+      "commandExit": 0,
+      "timedOut": false,
+      "recordedEvidence": true,
+      "toolCalls": [
+        {
+          "tool": "get_run",
+          "state": "completed"
+        }
+      ],
+      "successful": true,
+      "defectDetections": 2,
+      "falsePositives": null,
+      "tokens": {
+        "input_tokens": 61811,
+        "cached_input_tokens": 53632,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 216,
+        "reasoning_output_tokens": 0
+      }
+    },
+    {
+      "agent": "codex",
+      "case": "defect",
+      "trial": 1,
+      "withSkill": false,
+      "elapsedMs": 34487,
+      "commandExit": 0,
+      "timedOut": false,
+      "recordedEvidence": true,
+      "toolCalls": [
+        {
+          "tool": "get_run",
+          "state": "completed"
+        }
+      ],
+      "successful": true,
+      "defectDetections": 2,
+      "falsePositives": null,
+      "tokens": {
+        "input_tokens": 61382,
+        "cached_input_tokens": 57472,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 195,
+        "reasoning_output_tokens": 0
+      }
+    },
+    {
+      "agent": "codex",
+      "case": "clean",
+      "trial": 2,
+      "withSkill": true,
+      "elapsedMs": 24675,
+      "commandExit": 0,
+      "timedOut": false,
+      "recordedEvidence": true,
+      "diagnostic": "mcp-unavailable",
+      "toolCalls": [],
+      "successful": false,
+      "defectDetections": null,
+      "falsePositives": 0,
+      "tokens": {
+        "input_tokens": 45270,
+        "cached_input_tokens": 42112,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 191,
+        "reasoning_output_tokens": 24
+      }
+    },
+    {
+      "agent": "codex",
+      "case": "clean",
+      "trial": 2,
+      "withSkill": false,
+      "elapsedMs": 20660,
+      "commandExit": 0,
+      "timedOut": false,
+      "recordedEvidence": true,
+      "toolCalls": [
+        {
+          "tool": "get_run",
+          "state": "completed"
+        }
+      ],
+      "successful": true,
+      "defectDetections": null,
+      "falsePositives": 0,
+      "tokens": {
+        "input_tokens": 60403,
+        "cached_input_tokens": 36864,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 205,
+        "reasoning_output_tokens": 0
+      }
+    },
+    {
+      "agent": "codex",
+      "case": "defect",
+      "trial": 2,
+      "withSkill": false,
+      "elapsedMs": 20868,
+      "commandExit": 0,
+      "timedOut": false,
+      "recordedEvidence": true,
+      "toolCalls": [
+        {
+          "tool": "get_run",
+          "state": "completed"
+        }
+      ],
+      "successful": true,
+      "defectDetections": 2,
+      "falsePositives": null,
+      "tokens": {
+        "input_tokens": 61368,
+        "cached_input_tokens": 36864,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 186,
+        "reasoning_output_tokens": 0
+      }
+    },
+    {
+      "agent": "codex",
+      "case": "defect",
+      "trial": 2,
+      "withSkill": true,
+      "elapsedMs": 17167,
+      "commandExit": 0,
+      "timedOut": false,
+      "recordedEvidence": true,
+      "toolCalls": [
+        {
+          "tool": "get_run",
+          "state": "completed"
+        }
+      ],
+      "successful": true,
+      "defectDetections": 2,
+      "falsePositives": null,
+      "tokens": {
+        "input_tokens": 45623,
+        "cached_input_tokens": 27264,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 196,
+        "reasoning_output_tokens": 0
+      }
+    },
+    {
+      "agent": "codex",
+      "case": "clean",
+      "trial": 3,
+      "withSkill": false,
+      "elapsedMs": 18890,
+      "commandExit": 0,
+      "timedOut": false,
+      "recordedEvidence": true,
+      "toolCalls": [
+        {
+          "tool": "get_run",
+          "state": "completed"
+        }
+      ],
+      "successful": true,
+      "defectDetections": null,
+      "falsePositives": 0,
+      "tokens": {
+        "input_tokens": 45334,
+        "cached_input_tokens": 41600,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 189,
+        "reasoning_output_tokens": 0
+      }
+    },
+    {
+      "agent": "codex",
+      "case": "clean",
+      "trial": 3,
+      "withSkill": true,
+      "elapsedMs": 21572,
+      "commandExit": 0,
+      "timedOut": false,
+      "recordedEvidence": true,
+      "toolCalls": [
+        {
+          "tool": "get_run",
+          "state": "completed"
+        }
+      ],
+      "successful": true,
+      "defectDetections": null,
+      "falsePositives": 0,
+      "tokens": {
+        "input_tokens": 61820,
+        "cached_input_tokens": 53632,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 211,
+        "reasoning_output_tokens": 0
+      }
+    },
+    {
+      "agent": "codex",
+      "case": "defect",
+      "trial": 3,
+      "withSkill": true,
+      "elapsedMs": 19505,
+      "commandExit": 0,
+      "timedOut": false,
+      "recordedEvidence": true,
+      "toolCalls": [
+        {
+          "tool": "get_run",
+          "state": "completed"
+        }
+      ],
+      "successful": true,
+      "defectDetections": 2,
+      "falsePositives": null,
+      "tokens": {
+        "input_tokens": 45599,
+        "cached_input_tokens": 29952,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 162,
+        "reasoning_output_tokens": 0
+      }
+    },
+    {
+      "agent": "codex",
+      "case": "defect",
+      "trial": 3,
+      "withSkill": false,
+      "elapsedMs": 18564,
+      "commandExit": 0,
+      "timedOut": false,
+      "recordedEvidence": true,
+      "toolCalls": [
+        {
+          "tool": "get_run",
+          "state": "completed"
+        }
+      ],
+      "successful": true,
+      "defectDetections": 2,
+      "falsePositives": null,
+      "tokens": {
+        "input_tokens": 45318,
+        "cached_input_tokens": 39040,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 183,
+        "reasoning_output_tokens": 0
+      }
+    }
+  ]
+}

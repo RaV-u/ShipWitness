@@ -70,3 +70,22 @@ The rerun used the same two evidence-review tasks and alternated the order of th
 | Total wall time                                        |     64,518 ms |  62,514 ms |
 
 [Raw 0.1.1 Codex results](benchmarks/codex-review-results-0.1.1.json)
+
+### Maintenance compatibility rerun
+
+Codex CLI 0.162.1 with GPT-6.1-Sol ran three repetitions of each of the same two saved-evidence cases on Windows. Each repetition ran once per skill condition in alternating order. Setup and skill installation are excluded from elapsed time. Input token totals include cached input. Results require a completed MCP `get_run` call and correct values for both checks.
+
+| Result across six trials                               | Without skill | With skill |
+| ------------------------------------------------------ | ------------: | ---------: |
+| Correct answers backed by MCP                          |         6 / 6 |      5 / 6 |
+| Correctly reported seeded defects                      |         6 / 6 |      6 / 6 |
+| False positives among recognized clean controls        |             0 |          0 |
+| Provider-reported input tokens, including cached input |       335,149 |    305,748 |
+| Provider-reported output tokens                        |         1,141 |      1,172 |
+| Total wall time                                        |    133,965 ms | 130,400 ms |
+
+One clean trial with the skill could not use the MCP server and was scored unsuccessful. The sample size, missing connection in one trial, and fixed tool prompt limit any inference about skill effectiveness.
+
+[Raw maintenance Codex results](benchmarks/codex-review-maintenance.json)
+
+Claude Code 2.1.302 separately connected to the published CLI over stdio. All four model trials timed out at the 65-second limit before yielding a scored answer or tool call. Timing includes client startup and provider wait, so those rows show uncompleted sessions. They do not support a skill comparison. [Raw maintenance Claude Code results](benchmarks/claude-review-maintenance.json)

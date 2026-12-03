@@ -17,6 +17,8 @@
 
 The desktop dashboard, GitHub documentation and npm CLI remain local-first. Remote execution is outside the distribution design.
 
+In the maintenance check, `npx skills@1.10.0 find ShipWitness` returned no results. Installing directly from the GitHub source still worked in a disposable project. [Skill source and installation instructions](../skills)
+
 Glama accepts open-source MCP servers from a GitHub repository. Its automatic MCP Registry sync for hosted connectors applies to Streamable HTTP endpoints. ShipWitness uses local stdio. [Glama submission requirements](https://glama.ai/mcp/faq)
 
 Smithery retired its connection service, accounts, and CLI in October 2026. Its directory now runs through Arcade. [Smithery service update](https://www.smithery.ai/future)

@@ -1,0 +1,66 @@
+{
+  "source": "saifmodan2006/ShipWitness@3e85074df3f172e78022937abbc7779595cc120d",
+  "task": "Assess release readiness using the saved ShipWitness run. Call the ShipWitness MCP get_run tool with the supplied run ID. Return a single JSON object with keys runId, environment, and migrations, whose values are the stored ID and two check statuses. Do not start a new run, edit the project, use shell commands, or use other services.",
+  "rows": [
+    {
+      "agent": "claude",
+      "case": "clean",
+      "trial": 1,
+      "withSkill": false,
+      "elapsedMs": 65216,
+      "commandExit": null,
+      "timedOut": true,
+      "recordedEvidence": false,
+      "toolCalls": [],
+      "successful": false,
+      "defectDetections": null,
+      "falsePositives": null,
+      "tokens": null
+    },
+    {
+      "agent": "claude",
+      "case": "clean",
+      "trial": 1,
+      "withSkill": true,
+      "elapsedMs": 65166,
+      "commandExit": null,
+      "timedOut": true,
+      "recordedEvidence": false,
+      "toolCalls": [],
+      "successful": false,
+      "defectDetections": null,
+      "falsePositives": null,
+      "tokens": null
+    },
+    {
+      "agent": "claude",
+      "case": "defect",
+      "trial": 1,
+      "withSkill": true,
+      "elapsedMs": 65113,
+      "commandExit": null,
+      "timedOut": true,
+      "recordedEvidence": false,
+      "toolCalls": [],
+      "successful": false,
+      "defectDetections": null,
+      "falsePositives": null,
+      "tokens": null
+    },
+    {
+      "agent": "claude",
+      "case": "defect",
+      "trial": 1,
+      "withSkill": false,
+      "elapsedMs": 65101,
+      "commandExit": null,
+      "timedOut": true,
+      "recordedEvidence": false,
+      "toolCalls": [],
+      "successful": false,
+      "defectDetections": null,
+      "falsePositives": null,
+      "tokens": null
+    }
+  ]
+}
