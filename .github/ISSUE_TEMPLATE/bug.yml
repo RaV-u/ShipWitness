@@ -1,0 +1,17 @@
+name: Bug report
+description: Report an incorrect verification result or a reproducible error
+body:
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Minimal reproduction
+      description: Include the ShipWitness, Node and OS versions, the command and a sanitized fixture.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected and observed results
+      description: Share relevant check statuses and sanitized output.
+    validations:
+      required: true

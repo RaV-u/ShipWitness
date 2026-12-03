@@ -1,0 +1,54 @@
+name: ShipWitness
+description: Verify software and upload evidence from a checked-out workspace
+branding:
+  icon: shield
+  color: green
+inputs:
+  project:
+    description: Project directory relative to the GitHub workspace
+    default: "."
+  mandatory:
+    description: Additional comma-separated check IDs that must pass
+    default: ""
+  checks:
+    description: Comma-separated checks to run
+    default: "build,lint,typecheck,test,environment,secrets,migrations"
+  approve-scripts:
+    description: Set to true to execute checked-out project scripts with runner permissions
+    default: "false"
+  allow-network:
+    description: Set to true to authorize configured loopback checks and package-manager auditing
+    default: "false"
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: "24"
+    - uses: pnpm/action-setup@v4
+      with:
+        version: 11.25.0
+        run_install: false
+    - name: Build ShipWitness
+      shell: bash
+      working-directory: ${{ github.action_path }}
+      run: |
+        pnpm install --frozen-lockfile
+        pnpm --filter shipwitness... run build
+    - name: Verify workspace
+      shell: bash
+      env:
+        SHIPWITNESS_ACTION_ROOT: ${{ github.action_path }}
+        SHIPWITNESS_PROJECT: ${{ inputs.project }}
+        SHIPWITNESS_MANDATORY: ${{ inputs.mandatory }}
+        SHIPWITNESS_CHECKS: ${{ inputs.checks }}
+        SHIPWITNESS_APPROVE: ${{ inputs.approve-scripts }}
+        SHIPWITNESS_NETWORK: ${{ inputs.allow-network }}
+      run: node "$SHIPWITNESS_ACTION_ROOT/scripts/action.mjs"
+    - name: Upload verification summary
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: shipwitness-${{ github.job }}-${{ github.run_attempt }}
+        path: ${{ runner.temp }}/shipwitness-report.json
+        if-no-files-found: ignore

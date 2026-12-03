@@ -1,0 +1,4 @@
+{
+  "mandatory": ["build", "test", "secrets"],
+  "requirements": { "BUILD-01": ["build"], "TEST-01": ["test"] }
+}

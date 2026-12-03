@@ -1,0 +1,8 @@
+{
+  "name": "shipwitness-broken-example",
+  "private": true,
+  "scripts": {
+    "build": "node -e \"throw new Error('Broken build fixture')\"",
+    "test": "node -e \"require('node:assert/strict').equal(2 + 2, 5)\""
+  }
+}

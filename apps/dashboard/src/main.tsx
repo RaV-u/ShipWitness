@@ -1,0 +1,451 @@
+import { useCallback, useEffect, useState } from "react";
+import { createRoot } from "react-dom/client";
+import {
+  Activity,
+  ArrowRight,
+  Camera,
+  CircleAlert,
+  ClipboardList,
+  Database,
+  FileCheck2,
+  FileText,
+  GitCommitHorizontal,
+  History,
+  House,
+  Moon,
+  RefreshCw,
+  Settings,
+  ShieldCheck,
+  Sun,
+  Timer,
+} from "lucide-react";
+import type { StoredRun } from "@shipwitness/core";
+import { Button } from "./button";
+import "@fontsource-variable/geist/wght.css";
+import "./style.css";
+
+const navigation = [
+  { id: "overview", title: "Overview", icon: House },
+  { id: "runs", title: "Verification runs", icon: ClipboardList },
+  { id: "failed", title: "Failed checks", icon: CircleAlert },
+  { id: "evidence", title: "Evidence", icon: FileText },
+  { id: "screenshots", title: "Screenshots", icon: Camera },
+  { id: "security", title: "Security findings", icon: ShieldCheck },
+  { id: "history", title: "History", icon: History },
+  { id: "configuration", title: "Configuration", icon: FileCheck2 },
+  { id: "settings", title: "Settings", icon: Settings },
+] as const;
+type Page = (typeof navigation)[number]["id"];
+type Result = StoredRun["results"][number];
+type Plan = {
+  manager: string;
+  frameworks: string[];
+  mandatory: string[];
+  configHash: string;
+};
+const pageFromHash = () => {
+  const page = location.hash.split("/")[0]?.slice(1);
+  return navigation.find(({ id }) => id === page)?.id ?? "overview";
+};
+const time = (ms: number) =>
+  ms >= 1000 ? `${(ms / 1000).toFixed(1)} s` : `${ms} ms`;
+const date = (value: string) =>
+  new Intl.DateTimeFormat(undefined, {
+    dateStyle: "medium",
+    timeStyle: "short",
+  }).format(new Date(value));
+const unsuccessful = ({ status }: Result) =>
+  ["failed", "error", "timeout"].includes(status);
+
+async function get<T>(path: string): Promise<T> {
+  const response = await fetch(path, { cache: "no-store" });
+  if (!response.ok) throw new Error("Request failed");
+  return response.json();
+}
+
+function Checks({ results, empty }: { results: Result[]; empty: string }) {
+  if (!results.length) return <p className="empty">{empty}</p>;
+  return (
+    <div className="checks">
+      {results.map((result) => (
+        <details key={result.id}>
+          <summary>
+            <strong>{result.id}</strong>
+            <span className={`badge ${result.status}`}>{result.status}</span>
+            <small>{time(result.durationMs)}</small>
+          </summary>
+          <div className="check-body">
+            <p>{result.message}</p>
+            {result.toolVersion && <p>Tool version {result.toolVersion}</p>}
+            {result.exitCode !== undefined && (
+              <p>Exit code {result.exitCode}</p>
+            )}
+            {result.log && <pre>{result.log}</pre>}
+          </div>
+        </details>
+      ))}
+    </div>
+  );
+}
+
+function Dashboard() {
+  const [route, setRoute] = useState(location.hash);
+  const [runs, setRuns] = useState<StoredRun[]>([]);
+  const [plan, setPlan] = useState<Plan>();
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [theme, setTheme] = useState(() =>
+    localStorage.getItem("shipwitness-theme") === "light" ? "light" : "dark",
+  );
+  const page: Page = pageFromHash();
+  const active = runs.find(({ id }) => id === route.split("/")[1]) ?? runs[0];
+  const results = active?.results ?? [];
+  const header = navigation.find(({ id }) => id === page)?.title;
+  const refresh = useCallback(async () => {
+    setLoading(true);
+    const [history, configuration] = await Promise.allSettled([
+      get<StoredRun[]>("/api/runs"),
+      get<Plan>("/api/configuration"),
+    ]);
+    if (history.status === "fulfilled") setRuns(history.value);
+    if (configuration.status === "fulfilled") setPlan(configuration.value);
+    setError(
+      history.status === "rejected" ? "Could not read verification runs." : "",
+    );
+    setLoading(false);
+  }, []);
+  useEffect(() => {
+    const hash = () => setRoute(location.hash);
+    window.addEventListener("hashchange", hash);
+    void refresh();
+    return () => window.removeEventListener("hashchange", hash);
+  }, [refresh]);
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    localStorage.setItem("shipwitness-theme", theme);
+  }, [theme]);
+
+  function runList() {
+    return (
+      <div className="run-list">
+        {runs.map((run) => (
+          <a key={run.id} href={`#runs/${run.id}`} className="run-link">
+            <div>
+              <strong>{date(run.startedAt)}</strong>
+              <small>
+                {run.commit?.slice(0, 8) ?? run.id.slice(0, 8)} ·{" "}
+                {run.results.length} checks
+              </small>
+            </div>
+            <span
+              className={`badge ${run.policy.passed ? "passed" : "failed"}`}
+            >
+              Policy {run.policy.passed ? "passed" : "failed"}
+            </span>
+            <ArrowRight size={15} aria-hidden="true" />
+          </a>
+        ))}
+      </div>
+    );
+  }
+  function content() {
+    if (page === "configuration")
+      return (
+        <section className="panel">
+          <h2>Project configuration</h2>
+          {plan ? (
+            <dl>
+              <dt>Package manager</dt>
+              <dd>{plan.manager}</dd>
+              <dt>Frameworks</dt>
+              <dd>{plan.frameworks.join(", ") || "None detected"}</dd>
+              <dt>Mandatory checks</dt>
+              <dd>{plan.mandatory.join(", ") || "None configured"}</dd>
+              <dt>Configuration hash</dt>
+              <dd>
+                <code>{plan.configHash}</code>
+              </dd>
+            </dl>
+          ) : (
+            <p className="empty">The verification plan is unavailable.</p>
+          )}
+        </section>
+      );
+    if (page === "settings")
+      return (
+        <section className="panel">
+          <h2>Appearance</h2>
+          <p>Theme applies to this dashboard in this browser.</p>
+          <Button
+            variant="outline"
+            onClick={() => setTheme(theme === "light" ? "dark" : "light")}
+          >
+            Switch to {theme === "light" ? "dark" : "light"}
+          </Button>
+          <h2 className="settings-heading">Local storage</h2>
+          <p>
+            Verification runs and evidence are stored in{" "}
+            <code>.shipwitness</code> inside the project.
+          </p>
+        </section>
+      );
+    if (loading && !active)
+      return (
+        <p className="empty" role="status">
+          Loading verification runs…
+        </p>
+      );
+    if (!active)
+      return (
+        <section className="panel empty-state">
+          <Activity size={28} aria-hidden="true" />
+          <h2>Run your first verification</h2>
+          <p>
+            Run ShipWitness in your project. Saved runs and evidence will appear
+            here.
+          </p>
+          <pre>shipwitness verify --plan</pre>
+          <pre>shipwitness verify --approve</pre>
+        </section>
+      );
+    if (page === "overview")
+      return (
+        <>
+          <div className="metrics">
+            <div className="metric">
+              <div>
+                <ShieldCheck /> Release policy
+              </div>
+              <strong
+                className={active.policy.passed ? "positive" : "negative"}
+              >
+                {active.policy.passed ? "Passed" : "Failed"}
+              </strong>
+              <small>{active.policy.unmet.length} unmet mandatory checks</small>
+            </div>
+            <div className="metric">
+              <div>
+                <Activity /> Checks passed
+              </div>
+              <strong>
+                {results.filter(({ status }) => status === "passed").length}
+                <span> / {results.length}</span>
+              </strong>
+              <small>{results.filter(unsuccessful).length} unsuccessful</small>
+            </div>
+            <div className="metric">
+              <div>
+                <Timer /> Duration
+              </div>
+              <strong>{time(active.durationMs)}</strong>
+              <small>{date(active.startedAt)}</small>
+            </div>
+          </div>
+          <div className="overview-columns">
+            <section className="panel">
+              <div className="panel-head">
+                <div>
+                  <h2>Latest verification</h2>
+                  <small>
+                    <GitCommitHorizontal size={14} />{" "}
+                    {active.commit?.slice(0, 8) ?? "No Git commit"} ·{" "}
+                    {active.manager}
+                  </small>
+                </div>
+                <Button asChild variant="outline">
+                  <a href={`#runs/${active.id}`}>
+                    Open run <ArrowRight size={14} />
+                  </a>
+                </Button>
+              </div>
+              <Checks results={results} empty="No checks recorded." />
+            </section>
+            <section className="panel">
+              <h2>Requirements</h2>
+              {active.requirements.length ? (
+                <ul className="requirements">
+                  {active.requirements.map((item) => (
+                    <li key={item.id}>
+                      <div>
+                        <strong>{item.id}</strong>
+                        <small>{item.checks.join(", ")}</small>
+                      </div>
+                      <span
+                        className={`badge ${item.passed ? "passed" : "failed"}`}
+                      >
+                        {item.passed ? "verified" : "unmet"}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="empty">No requirements mapped.</p>
+              )}
+            </section>
+          </div>
+          <section className="panel">
+            <h2>Recent runs</h2>
+            {runList()}
+          </section>
+        </>
+      );
+    if (page === "history") {
+      const previous = runs[1];
+      return (
+        <>
+          <section className="panel">
+            <h2>Latest comparison</h2>
+            {previous ? (
+              <div className="comparison">
+                <p>
+                  {date(previous.startedAt)} → {date(active.startedAt)}
+                </p>
+                {previous.configHash !== active.configHash && (
+                  <p>Configuration changed between runs.</p>
+                )}
+                {results.map((result) => (
+                  <div className="comparison-row" key={result.id}>
+                    <strong>{result.id}</strong>
+                    <span>
+                      {previous.results.find(({ id }) => id === result.id)
+                        ?.status ?? "absent"}{" "}
+                      → {result.status}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="empty">A second run is needed for comparison.</p>
+            )}
+          </section>
+          <section className="panel">
+            <h2>Recorded runs</h2>
+            {runList()}
+          </section>
+        </>
+      );
+    }
+    if (page === "screenshots") {
+      const images = results.flatMap(({ evidence }) => evidence ?? []);
+      return (
+        <section className="panel">
+          <h2>Latest screenshot evidence</h2>
+          {images.length ? (
+            images.map((name) => (
+              <figure key={name}>
+                <img
+                  src={`/api/evidence/${active.id}/${name}`}
+                  alt={`Recorded browser screenshot ${name}`}
+                />
+                <figcaption>{name}</figcaption>
+              </figure>
+            ))
+          ) : (
+            <p className="empty">No screenshots recorded for this run.</p>
+          )}
+        </section>
+      );
+    }
+    const selection =
+      page === "failed"
+        ? results.filter(unsuccessful)
+        : page === "security"
+          ? results.filter(({ id }) =>
+              ["secrets", "dependencies", "migrations"].includes(id),
+            )
+          : results;
+    return (
+      <>
+        {page === "runs" && (
+          <section className="panel">
+            <h2>Recorded runs</h2>
+            {runList()}
+          </section>
+        )}
+        <section className="panel">
+          <div className="panel-head">
+            <div>
+              <h2>{page === "runs" ? "Check details" : header}</h2>
+              <small>
+                {date(active.startedAt)} · <code>{active.id.slice(0, 8)}</code>
+              </small>
+            </div>
+            {page === "evidence" && (
+              <Button variant="outline" asChild>
+                <a href="#screenshots">
+                  Screenshots <ArrowRight size={14} />
+                </a>
+              </Button>
+            )}
+          </div>
+          <Checks results={selection} empty="No matching checks in this run." />
+        </section>
+      </>
+    );
+  }
+
+  return (
+    <div className="layout">
+      <a className="skip-link" href="#main">
+        Skip to content
+      </a>
+      <aside className="sidebar">
+        <a className="brand" href="#overview">
+          <img src="/shield.svg" alt="" />
+          <span>
+            ShipWitness<small>Verification workspace</small>
+          </span>
+        </a>
+        <nav aria-label="Dashboard">
+          {navigation.map(({ id, title, icon: Icon }) => (
+            <a
+              key={id}
+              href={`#${id}`}
+              aria-current={page === id ? "page" : undefined}
+            >
+              <Icon size={17} aria-hidden="true" />
+              {title}
+            </a>
+          ))}
+        </nav>
+        <div className="local">
+          <Database size={15} aria-hidden="true" /> Local workspace
+        </div>
+      </aside>
+      <main id="main" tabIndex={-1}>
+        <header>
+          <div>
+            <h1>{header}</h1>
+            {page === "overview" && (
+              <p>Verification evidence for this workspace.</p>
+            )}
+          </div>
+          <div className="actions">
+            <Button
+              variant="outline"
+              onClick={() => setTheme(theme === "light" ? "dark" : "light")}
+              aria-label="Toggle color theme"
+            >
+              {theme === "light" ? <Moon size={16} /> : <Sun size={16} />}
+            </Button>
+            <Button
+              variant="outline"
+              disabled={loading}
+              onClick={() => void refresh()}
+            >
+              <RefreshCw size={15} /> Refresh
+            </Button>
+          </div>
+        </header>
+        {error && (
+          <p role="alert" className="negative">
+            {error}
+          </p>
+        )}
+        {content()}
+      </main>
+    </div>
+  );
+}
+
+createRoot(document.getElementById("root")!).render(<Dashboard />);

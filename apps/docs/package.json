@@ -1,0 +1,13 @@
+{
+  "name": "@shipwitness/docs",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "build": "vitepress build",
+    "dev": "vitepress dev"
+  },
+  "devDependencies": {
+    "vitepress": "^1.6.4"
+  }
+}

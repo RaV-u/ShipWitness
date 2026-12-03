@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.vitepress/cache/
+.turbo/
+.shipwitness/
+coverage/
+*.tgz
+/packages/cli/README.md
+/packages/cli/LICENSE
+.env
+.env.*
+!.env.example

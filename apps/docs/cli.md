@@ -1,0 +1,20 @@
+# CLI reference
+
+Global `-C <directory>` fixes the project root. Run `shipwitness --help` or `shipwitness <command> --help` for flags.
+
+| Command                                 | Behavior                                                                                                                                   |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `init`                                  | Creates a new `shipwitness.json` from discovered scripts. Existing files stay intact.                                                      |
+| `doctor`                                | Reports Node, Chromium availability, the detected project and the effective plan.                                                          |
+| `verify --plan`                         | Previews the check order and required permissions.                                                                                         |
+| `verify --only build,test --approve`    | Runs selected scripts after authorization.                                                                                                 |
+| `verify --changed --base HEAD~1`        | Includes changed and untracked files in the scope of the secret scan. Other checks still apply to the whole project or configured targets. |
+| `verify --ci`                           | Prints a JSON result with a run ID, statuses and release policy.                                                                           |
+| `report [run]`                          | Reads the latest or selected saved run. Set `--format html` to write standalone HTML to standard output.                                   |
+| `report <current> --compare <previous>` | Compares statuses and durations in JSON.                                                                                                   |
+| `dashboard`                             | Serves local runs and evidence at `127.0.0.1:4178` by default.                                                                             |
+| `mcp`                                   | Serves tools over stdio. Execution requires startup authorization.                                                                         |
+
+`--allow-network` authorizes loopback checks and enables the network side of auditing. Add `--allow-origin https://example.org` for an exact external origin. The audit check also needs `--approve`.
+
+Exit code 0 requires at least one passed check, all mandatory checks passed, and every selected check passed or skipped. Code 1 means verification did not satisfy those criteria. Code 2 means invocation, plan, or storage failure. A handled cancellation returns 130.

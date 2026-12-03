@@ -1,0 +1,6 @@
+{
+  "mandatory": ["build", "test", "environment", "migrations"],
+  "environment": ["SHIPWITNESS_FIXTURE_MISSING"],
+  "migrations": ["migration.sql"],
+  "requirements": { "DATA-01": ["migrations"] }
+}

@@ -1,0 +1,8 @@
+packages:
+  - packages/*
+  - apps/*
+allowBuilds:
+  esbuild: true
+overrides:
+  rollup: npm:@rollup/wasm-node@4.69.2
+  "vitepress>vite": 6.4.4
