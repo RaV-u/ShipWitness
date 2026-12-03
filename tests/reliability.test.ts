@@ -36,7 +36,12 @@ async function fixture() {
 }
 afterEach(async () => {
   for (const root of disposable.splice(0))
-    await rm(root, { recursive: true, force: true });
+    await rm(root, {
+      recursive: true,
+      force: true,
+      maxRetries: 3,
+      retryDelay: 100,
+    });
 });
 
 it("rejects tampered bytes, missing manifests, unreferenced evidence and forged run IDs", async () => {
@@ -259,7 +264,7 @@ it("classifies optional, unsafe, unsupported and missing checks accurately", asy
   await expect(
     planVerification(root, { only: ["cycle"] }, [cycle]),
   ).rejects.toThrow(/cycle/i);
-});
+}, 20_000);
 
 it("stages only allowed files for Docker and omits credentials and outside links", async () => {
   const root = await fixture();

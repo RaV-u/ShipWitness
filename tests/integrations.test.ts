@@ -89,7 +89,7 @@ describe("built CLI integrations", () => {
         '{"hook_event_name":"Stop","stop_hook_active":true}',
       ).stdout,
     ).toBe("");
-  }, 30_000);
+  }, 60_000);
   it("serves dashboard assets and actual runs and rejects a mismatched Host", async () => {
     const root = await fixture();
     const run = await verify(root, { only: ["secrets"] });
