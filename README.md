@@ -11,10 +11,10 @@ ShipWitness runs software verification locally and records the evidence behind a
 
 ## Quick start
 
-Requires Node.js 24 LTS. Install the packaged GitHub release, then run the first check in a project directory.
+Requires Node.js 24 LTS. Install ShipWitness from npm, then run the first check in a project directory. The [GitHub release](https://github.com/saifmodan2006/ShipWitness/releases/tag/v0.1.0) also provides the tarball and its checksum.
 
 ```sh
-npm install --global https://github.com/saifmodan2006/ShipWitness/releases/download/v0.1.0/shipwitness-0.1.0.tgz
+npm install --global shipwitness@0.1.0
 shipwitness verify --only secrets
 ```
 
