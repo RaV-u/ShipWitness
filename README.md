@@ -63,6 +63,8 @@ The CLI, dashboard, MCP server, and GitHub Action share the same engine and run 
 
 The read-only MCP launcher is available through the [official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.saifmodan2006%2Fshipwitness/versions/0.1.1). Set `SHIPWITNESS_PROJECT_ROOT` to the absolute path of the workspace you want it to inspect.
 
+Find the CI Action on [GitHub Marketplace](https://github.com/marketplace/actions/shipwitness) and the MCP server on [Glama](https://glama.ai/mcp/servers/saifmodan2006/ShipWitness).
+
 ```mermaid
 flowchart LR
     CLI[CLI] --> Engine[Verification engine]
