@@ -3,7 +3,7 @@
 Use Node.js 24 LTS. Install ShipWitness from npm, then run the first check in a project directory.
 
 ```sh
-npm install --global shipwitness@0.1.0
+npm install --global shipwitness@0.1.1
 shipwitness verify --only secrets
 ```
 

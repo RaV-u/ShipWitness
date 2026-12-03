@@ -14,10 +14,10 @@ ShipWitness runs software verification locally and records the evidence behind a
 
 ## Quick start
 
-Requires Node.js 24 LTS. Install ShipWitness from npm, then run the first check in a project directory. The [GitHub release](https://github.com/saifmodan2006/ShipWitness/releases/tag/v0.1.0) also provides the tarball and its checksum.
+Requires Node.js 24 LTS. Install ShipWitness from npm, then run the first check in a project directory. The [GitHub release](https://github.com/saifmodan2006/ShipWitness/releases/tag/v0.1.1) also provides the tarball and its checksum.
 
 ```sh
-npm install --global shipwitness@0.1.0
+npm install --global shipwitness@0.1.1
 shipwitness verify --only secrets
 ```
 
@@ -52,6 +52,8 @@ node packages/cli/dist/cli.js -C examples/broken verify --approve --only build,t
 | Release decisions       | Mandatory checks, requirement mappings, Git-aware secret scanning and saved run comparisons |
 
 The CLI, dashboard, MCP server, and GitHub Action share the same engine and run format.
+
+The read-only MCP launcher is available through the [official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.saifmodan2006%2Fshipwitness/versions/0.1.1). Set `SHIPWITNESS_PROJECT_ROOT` to the absolute path of the workspace you want it to inspect.
 
 ```mermaid
 flowchart LR
