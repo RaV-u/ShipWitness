@@ -2,6 +2,9 @@
 
 **AI writes. ShipWitness verifies.**
 
+[![Cross-platform CI](https://github.com/saifmodan2006/ShipWitness/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/saifmodan2006/ShipWitness/actions/workflows/ci.yml)
+[![Documentation](https://github.com/saifmodan2006/ShipWitness/actions/workflows/docs.yml/badge.svg?branch=main)](https://saifmodan2006.github.io/ShipWitness/)
+
 ShipWitness runs software verification locally and records the evidence behind a release decision. Use it to check a project before merging, deploying, or claiming a task is complete.
 
 ![ShipWitness dashboard showing three passing checks, two skipped checks, and two verified requirements from the working example](docs/assets/dashboard.png)
@@ -20,7 +23,9 @@ node packages/cli/dist/cli.js -C examples/working verify --approve --only build,
 node packages/cli/dist/cli.js -C examples/working dashboard
 ```
 
-Use `-C /path/to/project init` to create a configuration in your own workspace. Run the intentionally broken fixture to see failing build, test, environment and migration checks.
+From a project with ShipWitness installed, `shipwitness verify --only secrets` records a first run without starting your app or running its scripts. Use `shipwitness init` to discover scripts and set mandatory checks. Review `shipwitness verify --plan` before approving scripts.
+
+Run the intentionally broken fixture to see failing build, test, environment and migration checks.
 
 ```sh
 node packages/cli/dist/cli.js -C examples/broken verify --approve --only build,test,environment,migrations --ci
@@ -54,6 +59,8 @@ flowchart LR
 
 Preview plans before approving scripts or network requests. Approved scripts run with the current user's permissions. Use an isolated disposable environment for untrusted projects. Secret and migration checks are heuristic. A skipped mandatory check fails the release policy. See [SECURITY.md](SECURITY.md).
 
-The documentation site can be built locally with `pnpm --filter @shipwitness/docs build`. Read the [CLI](apps/docs/cli.md), [configuration](apps/docs/configuration.md), [MCP and agent skills](apps/docs/agents.md), [GitHub Action](apps/docs/github-actions.md), and [plugin](apps/docs/plugins.md) guides. See [release instructions](RELEASE.md) and [contributor setup](CONTRIBUTING.md).
+Use `--docker` to execute npm checks in disposable Linux containers with the network disabled during script execution. Use `shipwitness report --share` for a summary without logs or images, and `shipwitness report --verify-integrity` to verify the stored SHA-256 hashes.
+
+Read the [documentation site](https://saifmodan2006.github.io/ShipWitness/) for the CLI, Docker mode, configuration, agent hooks, GitHub Actions, and plugin integration. See [release instructions](RELEASE.md) and [contributor setup](CONTRIBUTING.md).
 
 See [measured benchmarks and test coverage](BENCHMARKS.md). MIT licensed.

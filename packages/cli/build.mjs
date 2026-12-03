@@ -11,6 +11,7 @@ await build({
   platform: "node",
   target: "node24",
   format: "esm",
+  define: { SHIPWITNESS_VERSION: JSON.stringify(manifest.version) },
   external: Object.keys(manifest.dependencies),
 });
 await mkdir("dist", { recursive: true });

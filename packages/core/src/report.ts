@@ -1,7 +1,7 @@
 import { readdir } from "node:fs/promises";
 import { z } from "zod";
 import { runId } from "./engine.js";
-import { missing, readWorkspace, workspacePath } from "./project.js";
+import { missing, readWorkspace, sha256, workspacePath } from "./project.js";
 
 const resultSchema = z.object({
   id: z.string(),
@@ -12,9 +12,12 @@ const resultSchema = z.object({
   exitCode: z.number().optional(),
   toolVersion: z.string().optional(),
   evidence: z.array(z.string()).optional(),
+  evidenceHashes: z
+    .record(z.string(), z.string().regex(/^[a-f0-9]{64}$/u))
+    .optional(),
 });
 const runSchema = z.object({
-  schema: z.literal(1),
+  schema: z.union([z.literal(1), z.literal(2)]),
   id: runId,
   startedAt: z.iso.datetime(),
   durationMs: z.number(),
@@ -22,6 +25,7 @@ const runSchema = z.object({
   commit: z.string().nullable(),
   configHash: z.string(),
   planHash: z.string(),
+  workspaceHash: z.string().optional(),
   manager: z.string(),
   frameworks: z.array(z.string()),
   changedFiles: z.number().optional(),
@@ -38,17 +42,19 @@ const runSchema = z.object({
 export type StoredRun = z.infer<typeof runSchema>;
 
 export async function readRun(root: string, id: string): Promise<StoredRun> {
-  const run = runSchema.parse(
-    JSON.parse(
-      (
-        await readWorkspace(
-          root,
-          `.shipwitness/${runId.parse(id)}/run.json`,
-          4_000_000,
-        )
-      ).toString("utf8"),
-    ),
-  );
+  const directory = `.shipwitness/${runId.parse(id)}`;
+  const bytes = await readWorkspace(root, `${directory}/run.json`, 4_000_000);
+  const run = runSchema.parse(JSON.parse(bytes.toString("utf8")));
+  const checksum = await readWorkspace(
+    root,
+    `${directory}/run.sha256`,
+    128,
+  ).catch((error: unknown) => {
+    if (run.schema === 1 && missing(error)) return undefined;
+    throw error;
+  });
+  if (checksum && checksum.toString("ascii") !== `${sha256(bytes)}\n`)
+    throw new Error("Run integrity check failed");
   if (run.id !== id) throw new Error("Run ID does not match its directory");
   return run;
 }
@@ -83,8 +89,10 @@ export async function readEvidence(
   if (!/^[a-z][a-z0-9-]{0,63}\.png$/u.test(name))
     throw new Error("Invalid evidence name");
   const run = await readRun(root, id);
-  if (!run.results.some((result) => result.evidence?.includes(name)))
-    throw new Error("Evidence is not referenced by this run");
+  const reference = run.results.find((result) =>
+    result.evidence?.includes(name),
+  );
+  if (!reference) throw new Error("Evidence is not referenced by this run");
   const image = await readWorkspace(
     root,
     `.shipwitness/${id}/${name}`,
@@ -92,7 +100,43 @@ export async function readEvidence(
   );
   if (image.subarray(0, 8).toString("hex") !== "89504e470d0a1a0a")
     throw new Error("Invalid PNG evidence");
+  if (run.schema === 2 && reference.evidenceHashes?.[name] !== sha256(image))
+    throw new Error("Evidence integrity check failed");
   return image;
+}
+
+export async function verifyRunIntegrity(root: string, id: string) {
+  const run = await readRun(root, id);
+  if (run.schema === 1)
+    throw new Error("Legacy runs have no integrity manifest");
+  const evidence = [
+    ...new Set(run.results.flatMap((result) => result.evidence ?? [])),
+  ];
+  for (const name of evidence) await readEvidence(root, id, name);
+  return {
+    id,
+    algorithm: "sha256",
+    verified: true,
+    evidenceFiles: evidence.length,
+  };
+}
+
+export function shareSummary(run: StoredRun) {
+  return {
+    id: run.id,
+    schema: run.schema,
+    version: run.version,
+    commit: run.commit,
+    configHash: run.configHash,
+    planHash: run.planHash,
+    policy: run.policy,
+    results: run.results.map(({ id, status, durationMs, exitCode }) => ({
+      id,
+      status,
+      durationMs,
+      exitCode,
+    })),
+  };
 }
 
 export function compareRuns(previous: StoredRun, current: StoredRun) {

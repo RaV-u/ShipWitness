@@ -43,6 +43,10 @@ jobs:
       - run: node scripts/package-smoke.mjs
       - run: pnpm audit --audit-level high
         if: runner.os == 'Linux'
+      - run: docker pull node:24-bookworm-slim@sha256:f3690d9da7fcdea20facb2f14f08cbd0f6e442164d8b4bae44f11e850597b48f
+        if: runner.os == 'Linux'
+      - run: node scripts/docker-smoke.mjs
+        if: runner.os == 'Linux'
   reusable-action:
     runs-on: ubuntu-latest
     timeout-minutes: 15

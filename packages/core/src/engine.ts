@@ -16,10 +16,19 @@ import {
 
 export const registry = [...checks, ...browserChecks];
 export const version = "0.1.0";
-type Selection = { only?: string[]; base?: string; mandatory?: string[] };
-export type Result = Outcome & { id: string; durationMs: number };
+type Selection = {
+  only?: string[];
+  base?: string;
+  mandatory?: string[];
+  isolation?: "docker" | "docker-install";
+};
+export type Result = Outcome & {
+  id: string;
+  durationMs: number;
+  evidenceHashes?: Record<string, string>;
+};
 export type Run = {
-  schema: 1;
+  schema: 2;
   id: string;
   startedAt: string;
   durationMs: number;
@@ -27,6 +36,7 @@ export type Run = {
   commit: string | null;
   configHash: string;
   planHash: string;
+  workspaceHash?: string;
   manager: string;
   frameworks: string[];
   changedFiles?: number;
@@ -51,6 +61,31 @@ export async function planVerification(
   const project = await detectProject(root);
   const { options, hash } = await loadConfiguration(project.root);
   const snapshot = await gitSnapshot(project.root, selection.base);
+  let workspaceHash: string | undefined;
+  if (snapshot.head && snapshot.changed && selection.base === "HEAD") {
+    const files = snapshot.changed.filter(
+      (name) => !name.startsWith(".shipwitness/"),
+    );
+    if (files.length > 5_000)
+      throw new Error("Changed workspace exceeds fingerprint file limit");
+    let bytes = 0;
+    const fingerprints = [];
+    for (const name of files) {
+      try {
+        const data = await readWorkspace(project.root, name, 8_000_000);
+        bytes += data.length;
+        if (bytes > 100_000_000)
+          throw new Error("Changed workspace exceeds fingerprint byte limit");
+        fingerprints.push([name, sha256(data)]);
+      } catch (error) {
+        if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+        fingerprints.push([name, null]);
+      }
+    }
+    workspaceHash = sha256(
+      JSON.stringify({ commit: snapshot.head, config: hash, fingerprints }),
+    );
+  }
   const available = new Map<string, Check>();
   for (const check of [...registry, ...extraChecks]) {
     identifier.parse(check.id);
@@ -89,9 +124,11 @@ export async function planVerification(
     frameworks: project.frameworks,
     commit: snapshot.head,
     changedFiles: snapshot.changed?.length,
+    isolation: selection.isolation ?? "host",
     mandatory,
     steps,
     configHash: hash,
+    workspaceHash,
   };
   return {
     project,
@@ -120,6 +157,8 @@ export async function verify(
   extraChecks: Check[] = [],
 ): Promise<Run> {
   const plan = await planVerification(root, selection, extraChecks);
+  if (permissions.dockerInstall && !permissions.docker)
+    throw new Error("Docker installation requires Docker execution");
   if (approvedHash && approvedHash !== plan.view.hash)
     throw new Error("The verification plan changed since approval");
   const startedAt = new Date().toISOString();
@@ -166,7 +205,7 @@ export async function verify(
     const began = performance.now();
     const timeout = AbortSignal.timeout(plan.options.timeoutMs);
     const checkSignal = AbortSignal.any([timeout, signal]);
-    const evidence = new Set<string>();
+    const evidence = new Map<string, string>();
     let outcome: Outcome;
     try {
       if (signal.aborted)
@@ -182,6 +221,10 @@ export async function verify(
         !permissions.commands
       )
         outcome = skip("Project command approval is required");
+      else if (permissions.docker && check.effect === "audit")
+        outcome = skip(
+          "Host package-manager auditing is unavailable in Docker mode",
+        );
       else if (
         (check.effect === "network" ||
           check.effect === "browser" ||
@@ -209,7 +252,7 @@ export async function verify(
               true,
             );
             await writeFile(path, buffer, { flag: "wx", mode: 0o600 });
-            evidence.add(name);
+            evidence.set(name, sha256(buffer));
             return name;
           },
         });
@@ -234,7 +277,8 @@ export async function verify(
       log: outcome.log ? safe(outcome.log) : undefined,
       exitCode: outcome.exitCode,
       toolVersion: outcome.toolVersion ? safe(outcome.toolVersion) : undefined,
-      evidence: [...evidence],
+      evidence: [...evidence.keys()],
+      evidenceHashes: Object.fromEntries(evidence),
     };
     results.push(result);
     completed.set(check.id, result);
@@ -260,7 +304,7 @@ export async function verify(
       [...plan.ordered.keys()].indexOf(b.id),
   );
   const run: Run = {
-    schema: 1,
+    schema: 2,
     id,
     startedAt,
     durationMs: Math.round(performance.now() - start),
@@ -268,6 +312,7 @@ export async function verify(
     commit: plan.snapshot.head,
     configHash: plan.view.configHash,
     planHash: plan.view.hash,
+    workspaceHash: plan.view.workspaceHash,
     manager: plan.view.manager,
     frameworks: plan.view.frameworks,
     changedFiles: plan.view.changedFiles,
@@ -286,7 +331,17 @@ export async function verify(
     `${relativeRun}/run.json`,
     true,
   );
-  await writeFile(file, JSON.stringify(run, null, 2), {
+  const serialized = JSON.stringify(run, null, 2);
+  const checksum = await workspacePath(
+    plan.project.root,
+    `${relativeRun}/run.sha256`,
+    true,
+  );
+  await writeFile(checksum, `${sha256(serialized)}\n`, {
+    flag: "wx",
+    mode: 0o600,
+  });
+  await writeFile(file, serialized, {
     flag: "wx",
     mode: 0o600,
   });

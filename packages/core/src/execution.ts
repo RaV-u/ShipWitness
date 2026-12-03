@@ -14,9 +14,19 @@ export type Outcome = {
 
 export function redact(input: string, values: string[] = []): string {
   let output = stripVTControlCharacters(input);
-  for (const value of [...values]
-    .filter((value) => value.length >= 4)
-    .sort((a, b) => b.length - a.length)) {
+  const variants = new Set<string>();
+  for (const value of values) {
+    if (value.length < 4) continue;
+    variants.add(value);
+    variants.add(JSON.stringify(value).slice(1, -1));
+    variants.add(new URLSearchParams([["v", value]]).toString().slice(2));
+    const encoded = Buffer.from(value).toString("base64");
+    if (value.length >= 8) {
+      variants.add(encoded);
+      variants.add(Buffer.from(value).toString("base64url"));
+    }
+  }
+  for (const value of [...variants].sort((a, b) => b.length - a.length)) {
     output = output.replaceAll(value, "[REDACTED]");
   }
   return output
@@ -30,7 +40,11 @@ export function redact(input: string, values: string[] = []): string {
     )
     .replace(/(\bauthorization\s*[:=]\s*)[^\r\n]+/giu, "$1[REDACTED]")
     .replace(
-      /(["']?[\w.-]*(?:secret|token|password|passwd|api[_-]?key)[\w.-]*["']?\s*[:=]\s*)[^\r\n,}]+/giu,
+      /(\b(?:proxy-authorization|cookie|set-cookie)\s*:\s*)[^\r\n]+/giu,
+      "$1[REDACTED]",
+    )
+    .replace(
+      /(["']?[\w.-]*(?:secret|token|password|passwd|api[_-]?key|private[_-]?key|credential)[\w.-]*["']?\s*[:=]\s*)(?:"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|[^\r\n,}]+)/giu,
       "$1[REDACTED]",
     )
     .replace(/(https?:\/\/)[^/\s]+:[^/@\s]+@/giu, "$1[REDACTED]@");
@@ -168,6 +182,7 @@ export async function gitSnapshot(root: string, base?: string) {
       "diff",
       "--no-ext-diff",
       "--no-textconv",
+      "--relative",
       "--name-only",
       "-z",
       "--no-renames",

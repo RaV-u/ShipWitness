@@ -5,6 +5,7 @@ import {
   listRuns,
   planVerification,
   readEvidence,
+  readRun,
   runId,
   workspacePath,
 } from "@shipwitness/core";
@@ -50,11 +51,25 @@ export async function startDashboard(root: string, port: number) {
       if (path === "/api/runs" || path === "/api/configuration") {
         const value =
           path === "/api/runs"
-            ? (await listRuns(root)).slice(0, 50)
+            ? (await listRuns(root)).slice(0, 50).map((run) => ({
+                ...run,
+                results: run.results.map((result) => ({
+                  ...result,
+                  log: undefined,
+                })),
+              }))
             : (await planVerification(root)).view;
         response
           .writeHead(200, { "Content-Type": "application/json" })
           .end(JSON.stringify(value));
+        return;
+      }
+      const detail = path.match(/^\/api\/runs\/([a-f0-9-]{36})$/u);
+      if (detail?.[1] && runId.safeParse(detail[1]).success) {
+        const run = await readRun(root, detail[1]);
+        response
+          .writeHead(200, { "Content-Type": "application/json" })
+          .end(JSON.stringify(run));
         return;
       }
       const parts = path.match(

@@ -113,6 +113,7 @@ function Checks({ results, empty }: { results: Result[]; empty: string }) {
 function Dashboard() {
   const [route, setRoute] = useState(location.hash);
   const [runs, setRuns] = useState<StoredRun[]>([]);
+  const [details, setDetails] = useState<StoredRun>();
   const [plan, setPlan] = useState<Plan>();
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
@@ -121,7 +122,9 @@ function Dashboard() {
     localStorage.getItem("shipwitness-theme") === "dark" ? "dark" : "light",
   );
   const page: Page = pageFromHash();
-  const active = runs.find(({ id }) => id === route.split("/")[1]) ?? runs[0];
+  const summary = runs.find(({ id }) => id === route.split("/")[1]) ?? runs[0];
+  const selectedId = summary?.id;
+  const active = details?.id === selectedId ? (details ?? summary) : summary;
   const results = active?.results ?? [];
   const passed = results.filter(({ status }) => status === "passed").length;
   const failed = results.filter(unsuccessful).length;
@@ -149,6 +152,24 @@ function Dashboard() {
     void refresh();
     return () => window.removeEventListener("hashchange", hash);
   }, [refresh]);
+  useEffect(() => {
+    if (!selectedId) return;
+    const controller = new AbortController();
+    fetch(`/api/runs/${selectedId}`, {
+      cache: "no-store",
+      signal: controller.signal,
+    })
+      .then((response) => {
+        if (!response.ok) throw new Error("Run details unavailable");
+        return response.json() as Promise<StoredRun>;
+      })
+      .then(setDetails)
+      .catch(() => {
+        if (!controller.signal.aborted)
+          setError("Could not load the selected run details.");
+      });
+    return () => controller.abort();
+  }, [selectedId]);
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
     localStorage.setItem("shipwitness-theme", theme);

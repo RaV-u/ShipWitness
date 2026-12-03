@@ -1,5 +1,5 @@
 import { once } from "node:events";
-import { spawn } from "node:child_process";
+import { execFileSync, spawn, spawnSync } from "node:child_process";
 import { createServer, get as httpGet } from "node:http";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -33,6 +33,63 @@ function start(args: string[]) {
 }
 
 describe("built CLI integrations", () => {
+  it("blocks stale completion evidence after the same file changes again", async () => {
+    const root = await fixture();
+    const git = (...args: string[]) =>
+      execFileSync("git", args, { cwd: root, stdio: "ignore" });
+    await writeFile(
+      join(root, "shipwitness.json"),
+      '{"mandatory":["secrets"]}',
+    );
+    await writeFile(join(root, "app.js"), "export const version = 1;");
+    git("init");
+    git("add", ".");
+    git(
+      "-c",
+      "user.name=Fixture",
+      "-c",
+      "user.email=fixture@example.invalid",
+      "-c",
+      "commit.gpgSign=false",
+      "commit",
+      "-m",
+      "Fixture",
+    );
+    const run = (args: string[], input?: string) =>
+      spawnSync(process.execPath, [cli, "-C", root, ...args], {
+        encoding: "utf8",
+        input,
+      });
+    const stop = '{"hook_event_name":"Stop","stop_hook_active":false}';
+    expect(JSON.parse(run(["gate", "--hook"], stop).stdout).decision).toBe(
+      "block",
+    );
+    await writeFile(join(root, "app.js"), "export const version = 2;");
+    expect(
+      run([
+        "verify",
+        "--changed",
+        "--base",
+        "HEAD",
+        "--only",
+        "secrets",
+        "--ci",
+      ]).status,
+    ).toBe(0);
+    expect(run(["gate"]).status).toBe(0);
+    expect(run(["gate", "--hook"], stop).stdout).toBe("");
+    await writeFile(join(root, "app.js"), "export const version = 3;");
+    expect(run(["gate"]).status).toBe(1);
+    expect(JSON.parse(run(["gate", "--hook"], stop).stdout).decision).toBe(
+      "block",
+    );
+    expect(
+      run(
+        ["gate", "--hook"],
+        '{"hook_event_name":"Stop","stop_hook_active":true}',
+      ).stdout,
+    ).toBe("");
+  }, 30_000);
   it("serves dashboard assets and actual runs and rejects a mismatched Host", async () => {
     const root = await fixture();
     const run = await verify(root, { only: ["secrets"] });

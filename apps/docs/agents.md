@@ -13,3 +13,39 @@ The equivalent generic stdio client configuration uses `command: "node"` and the
 For a trusted client, append `--allow-execution` to permit running previewed plans. Append `--approve` only for project script access, and `--allow-network` to permit endpoint checks and audits. An execution call must include the hash of the last plan for that connection. The server checks the hash again and consumes it before execution.
 
 The source repository ships portable skills under `skills/`. Copy the selected skill directory into the skills directory supported by your agent. Each skill gives evidence and failure handling expectations. The workflows can also be followed in any agent that can invoke the CLI. See the repository benchmark for the scope of validation.
+
+## Skills installer
+
+```sh
+npx skills add saifmodan2006/ShipWitness --list
+npx skills add saifmodan2006/ShipWitness --agent codex --skill shipwitness-verification --yes
+```
+
+Use `--agent claude-code` for Claude Code. For a local test without installer telemetry, set `DISABLE_TELEMETRY=1` in the calling environment.
+
+## Completion gate
+
+Add at least one mandatory check in `shipwitness.json`, commit an initial Git revision, and run verification against the current tree.
+
+```sh
+shipwitness verify --changed --base HEAD --approve
+shipwitness gate
+```
+
+Add this Stop hook to Codex's project hooks configuration or Claude Code's project settings, following the agent's hook trust review. Supply an absolute CLI path if the executable is unavailable on the agent's PATH.
+
+```json
+{
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [{ "type": "command", "command": "shipwitness gate --hook" }]
+      }
+    ]
+  }
+}
+```
+
+The hook checks the latest run's workspace fingerprint, report integrity, and mandatory statuses. It asks the agent to continue once when evidence is stale or insufficient. Use a mandatory GitHub check for enforcement at merge time.
+
+[Codex hook reference](https://developers.openai.com/codex/hooks) · [Claude Code hook reference](https://code.claude.com/docs/en/hooks)

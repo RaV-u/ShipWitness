@@ -1,4 +1,5 @@
 import { spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { appendFile, realpath, writeFile } from "node:fs/promises";
 import { isAbsolute, join, relative, sep } from "node:path";
 
@@ -56,14 +57,18 @@ try {
     policy: report.policy,
     checks,
   };
+  const filename = "shipwitness-report.json";
+  const contents = JSON.stringify(artifact, null, 2) + "\n";
+  await writeFile(join(process.env.RUNNER_TEMP, filename), contents);
+  const sha256 = createHash("sha256").update(contents).digest("hex");
   await writeFile(
-    join(process.env.RUNNER_TEMP, "shipwitness-report.json"),
-    JSON.stringify(artifact, null, 2),
+    join(process.env.RUNNER_TEMP, "shipwitness-report.sha256"),
+    `${sha256}  ${filename}\n`,
   );
   const lines = [
     "## ShipWitness",
     "",
-    `Run \`${report.id}\``,
+    `Run \`${report.id}\` · Release policy **${report.policy.passed ? "passed" : "failed"}**`,
     "",
     "| Check | Status | Elapsed (ms) |",
     "| --- | --- | ---: |",

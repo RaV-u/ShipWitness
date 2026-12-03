@@ -13,6 +13,8 @@ export type Permissions = {
   commands?: boolean;
   network?: boolean;
   origins?: string[];
+  docker?: boolean;
+  dockerInstall?: boolean;
 };
 export type CheckContext = {
   project: Project;
@@ -61,11 +63,14 @@ const scriptChecks: Check[] = scripts.map((id) => ({
   id,
   description: `Run the project ${id} script`,
   effect: "commands",
-  async run({ project, options, signal }) {
+  async run(context) {
+    const { project, options, signal, permissions } = context;
     const script =
       id === "typecheck" && !project.scripts.includes(id) ? "type-check" : id;
     if (!project.scripts.includes(script))
       return skip(`No ${id} script configured`);
+    if (permissions.docker)
+      return (await import("./docker.js")).dockerScript(script, context);
     if (!supported(project.manager))
       return skip("Detected package manager has no tested execution adapter");
     const version = await command(

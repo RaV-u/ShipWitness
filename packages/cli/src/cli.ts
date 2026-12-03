@@ -2,23 +2,12 @@
 import { Command, CommanderError, InvalidArgumentError } from "commander";
 import { realpath, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
-import {
-  compareRuns,
-  detectProject,
-  exitStatus,
-  htmlReport,
-  listRuns,
-  planVerification,
-  readRun,
-  verify,
-  version,
-  workspacePath,
-} from "@shipwitness/core";
+declare const SHIPWITNESS_VERSION: string;
 
 const program = new Command()
   .name("shipwitness")
   .description("AI writes. ShipWitness verifies.")
-  .version(version)
+  .version(SHIPWITNESS_VERSION)
   .option("-C, --project <directory>", "Workspace directory", ".")
   .showHelpAfterError()
   .exitOverride();
@@ -48,6 +37,7 @@ program
   .command("init")
   .description("Create a project configuration")
   .action(async () => {
+    const { detectProject, workspacePath } = await import("@shipwitness/core");
     const project = await detectProject(await root());
     const mandatory = ["build", "lint", "typecheck", "test"].filter(
       (id) =>
@@ -67,6 +57,7 @@ program
   .command("doctor")
   .description("Detect the project and validate its verification configuration")
   .action(async () => {
+    const { planVerification } = await import("@shipwitness/core");
     const plan = await planVerification(await root());
     json({
       node: process.version,
@@ -111,15 +102,29 @@ program
   .option("--mandatory <checks>", "Require additional check IDs to pass", items)
   .option("--changed", "Scope compatible checks to Git changes")
   .option("--base <ref>", "Compare changes to this Git reference")
+  .option("--docker", "Run npm scripts in disposable Linux containers")
+  .option(
+    "--docker-install",
+    "Allow isolated dependency installation before offline script execution",
+  )
   .option("--ci", "Emit a machine-readable JSON result")
   .action(async (options) => {
+    const { exitStatus, planVerification, verify } =
+      await import("@shipwitness/core");
     if (Boolean(options.base) !== Boolean(options.changed))
       throw new Error("Use --changed and --base together");
+    if (options.dockerInstall && !options.docker)
+      throw new Error("Docker installation requires Docker execution");
     const project = await root();
     const selection = {
       only: options.only,
       base: options.base,
       mandatory: options.mandatory,
+      isolation: options.docker
+        ? options.dockerInstall
+          ? ("docker-install" as const)
+          : ("docker" as const)
+        : undefined,
     };
     if (options.plan) {
       json((await planVerification(project, selection)).view);
@@ -137,6 +142,8 @@ program
           commands: options.approve,
           network: options.allowNetwork,
           origins: options.allowOrigin,
+          docker: options.docker,
+          dockerInstall: options.dockerInstall,
         },
         controller.signal,
       );
@@ -154,10 +161,38 @@ program
   .description("Render a saved run, or compare two runs")
   .option("--format <format>", "json or html", "json")
   .option("--compare <run>", "Compare this run with an earlier run")
+  .option(
+    "--share",
+    "Emit check metadata without logs, screenshots or requirement names",
+  )
+  .option("--verify-integrity", "Verify stored run and evidence SHA-256 hashes")
   .action(async (id, options) => {
+    const {
+      compareRuns,
+      htmlReport,
+      listRuns,
+      readRun,
+      shareSummary,
+      verifyRunIntegrity,
+    } = await import("@shipwitness/core");
     const project = await root();
     const run = id ? await readRun(project, id) : (await listRuns(project))[0];
     if (!run) throw new Error("No recorded verification runs");
+    if (options.share || options.verifyIntegrity) {
+      if (
+        options.compare ||
+        options.format !== "json" ||
+        (options.share && options.verifyIntegrity)
+      ) {
+        throw new Error("Choose one JSON report operation");
+      }
+      json(
+        options.share
+          ? shareSummary(run)
+          : await verifyRunIntegrity(project, run.id),
+      );
+      return;
+    }
     if (options.compare && options.format !== "json")
       throw new Error("Comparison requires JSON format");
     if (options.compare)
@@ -166,6 +201,41 @@ program
       process.stdout.write(`${htmlReport(run)}\n`);
     else if (options.format === "json") json(run);
     else throw new Error("Report format must be json or html");
+  });
+
+program
+  .command("gate")
+  .description("Require passing evidence for the current Git working tree")
+  .option("--mandatory <checks>", "Require additional check IDs to pass", items)
+  .option(
+    "--hook",
+    "Read a Codex or Claude Code Stop event and emit its decision",
+  )
+  .action(async ({ mandatory, hook }) => {
+    if (hook) {
+      let input = "";
+      for await (const chunk of process.stdin) {
+        input += chunk;
+        if (input.length > 65_536)
+          throw new Error("Invalid completion hook event");
+      }
+      const event = JSON.parse(input);
+      if (event?.hook_event_name !== "Stop")
+        throw new Error("Invalid completion hook event");
+      if (event.stop_hook_active === true) return;
+    }
+    const { gate } = await import("./gate.js");
+    const result = await gate(await root(), mandatory).catch(() => ({
+      passed: false as const,
+      reason:
+        "ShipWitness could not verify current evidence. Check Git, configuration and report integrity.",
+    }));
+    if (hook) {
+      if (!result.passed) json({ decision: "block", reason: result.reason });
+    } else {
+      json(result);
+      process.exitCode = result.passed ? 0 : 1;
+    }
   });
 
 program
@@ -237,6 +307,11 @@ try {
       "Changed verification requires a Git checkout without configured filters",
       "Unknown check",
       "Unknown check in policy or requirements",
+      "Docker installation requires Docker execution",
+      "Choose one JSON report operation",
+      "Run integrity check failed",
+      "Evidence integrity check failed",
+      "Legacy runs have no integrity manifest",
     ]);
     process.stderr.write(
       `shipwitness: ${safeErrors.has(message) ? message : "Could not complete the request. Check the project path, configuration, and command options."}\n`,
