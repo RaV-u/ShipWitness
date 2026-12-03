@@ -1,4 +1,5 @@
-import { lstat, readFile, realpath } from "node:fs/promises";
+import { lstat, open, realpath } from "node:fs/promises";
+import { constants } from "node:fs";
 import { isAbsolute, join, relative, resolve, sep } from "node:path";
 import { createHash } from "node:crypto";
 import { z } from "zod";
@@ -111,9 +112,46 @@ export async function readWorkspace(
   const stat = await lstat(path);
   if (!stat.isFile() || stat.size > limit)
     throw new Error("Expected a regular file within the size limit");
-  const data = await readFile(path);
-  if (data.length > limit) throw new Error("File exceeds the size limit");
-  return data;
+  const flags =
+    constants.O_RDONLY |
+    (process.platform === "win32"
+      ? 0
+      : constants.O_NOFOLLOW | constants.O_NONBLOCK);
+  const handle = await open(path, flags);
+  try {
+    const opened = await handle.stat();
+    if (
+      !opened.isFile() ||
+      opened.dev !== stat.dev ||
+      opened.ino !== stat.ino ||
+      opened.size !== stat.size
+    ) {
+      throw new Error("Workspace file changed before it could be read");
+    }
+    const data = Buffer.allocUnsafe(opened.size + 1);
+    let length = 0;
+    while (length < data.length) {
+      const { bytesRead } = await handle.read(
+        data,
+        length,
+        data.length - length,
+        length,
+      );
+      if (!bytesRead) break;
+      length += bytesRead;
+    }
+    const finished = await handle.stat();
+    if (
+      length !== opened.size ||
+      finished.mtimeMs !== opened.mtimeMs ||
+      finished.size !== opened.size
+    ) {
+      throw new Error("Workspace file changed while being read");
+    }
+    return data.subarray(0, length);
+  } finally {
+    await handle.close();
+  }
 }
 
 const manifest = z.object({
@@ -195,10 +233,15 @@ export function sha256(data: string | Buffer): string {
 
 export async function loadConfiguration(
   root: string,
+  explicit?: string,
 ): Promise<{ options: Configuration; hash: string }> {
-  const raw = await readWorkspace(root, "shipwitness.json").catch(
+  const raw = await readWorkspace(root, explicit ?? "shipwitness.json").catch(
     (error: unknown) => {
-      if (missing(error)) return Buffer.from("{}");
+      if (missing(error)) {
+        if (explicit !== undefined)
+          throw new Error("The requested configuration file does not exist");
+        return Buffer.from("{}");
+      }
       throw error;
     },
   );

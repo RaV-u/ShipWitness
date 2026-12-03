@@ -1,12 +1,10 @@
 ---
 name: shipwitness-ui
-description: Verify browser rendering, responsiveness, accessibility, or a visual baseline.
+description: Verify an approved local UI for page errors, responsiveness, or automated accessibility. Use when reviewing a browser change or a screenshot baseline.
 ---
 
 # ShipWitness ui
 
-1. Use a disposable fixture with an approved origin. Run the browser check and optionally visual verification with a reviewed baseline.
-2. Use the verified project root. Preview commands with `shipwitness verify --plan` and keep local evidence private.
-3. Record evidence. Run ID, viewport results, axe rule IDs, and approved screenshot references.
-
-Record missing browsers or baselines. Automated checks cover only the states observed.
+1. Confirm the approved origin, viewport expectations and an intentionally recorded baseline for `visual`. Use disposable data.
+2. Preview and run the selected browser checks after approval. Inspect failures before updating a baseline. Automated accessibility checks cover only detectable rules.
+3. Record the run ID, console and axe outcomes, viewport, and evidence hash if relevant. Review screenshots privately before sharing.

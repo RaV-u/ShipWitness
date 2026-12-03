@@ -28,6 +28,12 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm format:check
       - run: node scripts/release-check.mjs
+      - run: node scripts/validate-skills.mjs
+      - name: Validate MCP Registry manifest with the official publisher
+        if: runner.os == 'Linux'
+        run: |
+          bash scripts/install-mcp-publisher.sh "$RUNNER_TEMP/publisher"
+          "$RUNNER_TEMP/publisher/mcp-publisher" validate server.json
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm build

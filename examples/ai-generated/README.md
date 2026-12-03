@@ -12,3 +12,5 @@ The demo runs an identical test against each implementation in a disposable proj
 [Before evidence](../../benchmarks/demo/before.json) · [After evidence](../../benchmarks/demo/after.json)
 
 The defect was requested deliberately to make the demonstration reproducible.
+
+[Watch the 60-second recording](../../docs/assets/verification-demo.mp4). Recreate the recording from fresh runs with `node scripts/render-demo.mjs` after installing Chromium and FFmpeg.

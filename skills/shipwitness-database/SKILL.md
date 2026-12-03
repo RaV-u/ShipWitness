@@ -1,12 +1,10 @@
 ---
 name: shipwitness-database
-description: Review declared SQL migrations for destructive changes.
+description: Review declared SQL migrations before release for destructive operations. Use when a migration alters or deletes data or schema.
 ---
 
 # ShipWitness database
 
-1. Select the local migrations check and inspect flagged operations with a qualified reviewer.
-2. Use the verified project root. Preview commands with `shipwitness verify --plan` and keep local evidence private.
-3. Record evidence. Run ID, migration check status, and reviewed operations with synthetic examples where possible.
-
-Treat pattern matches as heuristic. Escalate locking, data-dependent effects, and engine compatibility separately.
+1. Confirm the migration paths belong to the workspace. Run `shipwitness verify --only migrations` before touching a database.
+2. Review all flagged statements against the intended data lifecycle. A syntax scan does not establish rollback behavior, locking safety, or deployment readiness.
+3. Record the run ID, reviewed paths, and the remaining checks or approvals needed before a release.

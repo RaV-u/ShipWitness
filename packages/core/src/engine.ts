@@ -20,6 +20,7 @@ type Selection = {
   only?: string[];
   base?: string;
   mandatory?: string[];
+  configurationFile?: string;
   isolation?: "docker" | "docker-install";
 };
 export type Result = Outcome & {
@@ -59,7 +60,10 @@ export async function planVerification(
   extraChecks: Check[] = [],
 ) {
   const project = await detectProject(root);
-  const { options, hash } = await loadConfiguration(project.root);
+  const { options, hash } = await loadConfiguration(
+    project.root,
+    selection.configurationFile,
+  );
   const snapshot = await gitSnapshot(project.root, selection.base);
   const workspaceHash =
     snapshot.head && snapshot.changed && selection.base === "HEAD"

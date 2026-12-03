@@ -1,12 +1,10 @@
 ---
 name: shipwitness-review
-description: Review a patch and connect findings to reproducible checks.
+description: Review changed files and connect review findings to reproducible verification evidence. Use when evaluating a branch, diff, or pull request.
 ---
 
 # ShipWitness review
 
-1. Plan changed-file verification with the reviewed Git base. Run the relevant mandatory and approved checks.
-2. Use the verified project root. Preview commands with `shipwitness verify --plan` and keep local evidence private.
-3. Record evidence. Git base, commit, run ID, and scoped check evidence for actionable findings.
-
-Document untested areas. Only the secret scan currently narrows its file scope from Git changes.
+1. Identify the comparison revision and review `shipwitness verify --plan --changed --base <ref>`. Remember some checks still run against the whole project.
+2. Run the approved scope and inspect unmet checks before making a recommendation. Separate what the check observed from a reviewer inference.
+3. Report the compared commit, run ID, risk, and actionable next check. Flag changes outside the selected checks.

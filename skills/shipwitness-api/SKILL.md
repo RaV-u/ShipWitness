@@ -1,12 +1,10 @@
 ---
 name: shipwitness-api
-description: Verify configured API status codes and JSON response shapes.
+description: Verify status and response contracts for a running HTTP API. Use when a local or approved HTTPS endpoint should return a particular status or JSON field type.
 ---
 
 # ShipWitness api
 
-1. Start a disposable fixture service, configure explicit GET endpoints, and run the API check with network authorization.
-2. Use the verified project root. Preview commands with `shipwitness verify --plan` and keep local evidence private.
-3. Record evidence. Run ID, expected and observed checks, and mismatched field types without response bodies.
-
-Record unreachable endpoints and blocked redirects as errors. Do not infer runtime behavior from schema alone.
+1. Review the configured endpoint and expected field types. Use a loopback fixture where possible and obtain approval for other exact HTTPS origins.
+2. Preview and run the `api` check. A redirected, unauthorized, or unreachable endpoint lacks evidence. Do not broaden the allowlist to obtain a pass.
+3. Record the run ID, expected status or field types, and mismatches. Do not copy response bodies or secrets.

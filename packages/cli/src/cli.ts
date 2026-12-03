@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { Command, CommanderError, InvalidArgumentError } from "commander";
-import { realpath, writeFile } from "node:fs/promises";
+import { lstat, realpath, writeFile } from "node:fs/promises";
 import { isAbsolute, resolve } from "node:path";
 declare const SHIPWITNESS_VERSION: string;
 
@@ -81,6 +81,10 @@ program
   .description("Execute a verification plan and store its evidence")
   .option("--plan", "Preview the read-only execution plan")
   .option(
+    "--config <path>",
+    "Read an alternate configuration inside the project",
+  )
+  .option(
     "--approve",
     "Authorize project scripts with the current user’s permissions",
   )
@@ -120,6 +124,7 @@ program
       only: options.only,
       base: options.base,
       mandatory: options.mandatory,
+      configurationFile: options.config,
       isolation: options.docker
         ? options.dockerInstall
           ? ("docker-install" as const)
@@ -305,8 +310,11 @@ program
       throw new Error("The MCP Registry launcher is read-only");
     }
     const { startMcp } = await import("./mcp.js");
+    const workspace = requested ? await realpath(requested) : await root();
+    if (!(await lstat(workspace)).isDirectory())
+      throw new Error("MCP project root must be a directory");
     startMcp(
-      requested ? await realpath(requested) : await root(),
+      workspace,
       {
         commands: options.approve,
         network: options.allowNetwork,
@@ -341,6 +349,8 @@ try {
       "Legacy runs have no integrity manifest",
       "MCP requires an explicit absolute project root",
       "The MCP Registry launcher is read-only",
+      "MCP project root must be a directory",
+      "The requested configuration file does not exist",
     ]);
     process.stderr.write(
       `shipwitness: ${safeErrors.has(message) ? message : "Could not complete the request. Check the project path, configuration, and command options."}\n`,

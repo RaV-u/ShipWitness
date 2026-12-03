@@ -33,9 +33,13 @@ const corpus = [
     paths: [
       "hello-world",
       "with-jest",
+      "with-jest-babel",
       "with-redux",
       "with-sass",
       "with-vitest",
+      "with-typescript",
+      "with-typescript-graphql",
+      "with-typescript-types",
       "with-zustand",
     ].map((name) => `examples/${name}`),
   },

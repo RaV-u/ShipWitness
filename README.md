@@ -2,6 +2,9 @@
 
 **AI writes. ShipWitness verifies.**
 
+[![npm version](https://img.shields.io/npm/v/shipwitness)](https://www.npmjs.com/package/shipwitness)
+[![npm monthly downloads](https://img.shields.io/npm/dm/shipwitness)](https://www.npmjs.com/package/shipwitness)
+[![MIT License](https://img.shields.io/github/license/saifmodan2006/ShipWitness)](LICENSE)
 [![Cross-platform CI](https://github.com/saifmodan2006/ShipWitness/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/saifmodan2006/ShipWitness/actions/workflows/ci.yml)
 [![Documentation](https://github.com/saifmodan2006/ShipWitness/actions/workflows/docs.yml/badge.svg?branch=main)](https://saifmodan2006.github.io/ShipWitness/)
 
@@ -71,3 +74,5 @@ Use `--docker` to execute npm checks in disposable Linux containers with the net
 Read the [documentation site](https://saifmodan2006.github.io/ShipWitness/) for the CLI, Docker mode, configuration, agent hooks, GitHub Actions, and plugin integration. See [release instructions](RELEASE.md) and [contributor setup](CONTRIBUTING.md).
 
 See the [generated-code failure and fix demo](examples/ai-generated/README.md) and [measured benchmarks and test coverage](BENCHMARKS.md). MIT licensed.
+
+![60-second replay of a failed ShipWitness run and a successful rerun after the fix](docs/assets/verification-demo.gif)

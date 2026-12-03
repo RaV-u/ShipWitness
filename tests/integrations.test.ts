@@ -33,6 +33,24 @@ function start(args: string[]) {
 }
 
 describe("built CLI integrations", () => {
+  it("reads an explicit project config without replacing the default configuration", async () => {
+    const root = await fixture();
+    await writeFile(join(root, "review.json"), '{"mandatory":["secrets"]}');
+    const plan = spawnSync(
+      process.execPath,
+      [cli, "-C", root, "verify", "--plan", "--config", "review.json"],
+      { encoding: "utf8" },
+    );
+    expect(plan.status).toBe(0);
+    expect(JSON.parse(plan.stdout).mandatory).toEqual(["secrets"]);
+    const missing = spawnSync(
+      process.execPath,
+      [cli, "-C", root, "verify", "--plan", "--config", "missing.json"],
+      { encoding: "utf8" },
+    );
+    expect(missing.status).toBe(2);
+    expect(missing.stderr).toContain("configuration file does not exist");
+  }, 20_000);
   it("requires an absolute root and refuses elevated permissions in registry mode", async () => {
     const root = await fixture();
     const launch = (extra: string[], value?: string) => {

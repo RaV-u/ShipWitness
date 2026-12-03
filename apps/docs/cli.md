@@ -18,6 +18,7 @@ Global `-C <directory>` fixes the project root. Run `shipwitness --help` or `shi
 `--allow-network` authorizes loopback checks and enables the network side of auditing. Add `--allow-origin https://example.org` for an exact external origin. The audit check also needs `--approve`.
 
 - `verify --docker` runs approved npm scripts in disposable Linux containers.
+- `verify --config <path>` reads an alternate configuration relative to the project. A missing explicit file is an error.
 - `gate` checks that mandatory checks passed against the current Git working tree.
 - `report --share` exports check metadata without raw logs, screenshots, or requirement names.
 - `report --verify-integrity` checks the stored SHA-256 hashes for a run and its evidence.

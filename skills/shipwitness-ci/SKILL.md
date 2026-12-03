@@ -1,12 +1,10 @@
 ---
 name: shipwitness-ci
-description: Diagnose a workflow failure or unexpected release policy result.
+description: Diagnose a failing ShipWitness check in GitHub Actions or compare CI and local verification evidence. Use when checkout, runtime, approval, or mandatory-check behavior differs.
 ---
 
 # ShipWitness ci
 
-1. Compare the run's policy, check statuses, platform, and configuration hash. Reproduce the failing check locally with approved effects.
-2. Use the verified project root. Preview commands with `shipwitness verify --plan` and keep local evidence private.
-3. Record evidence. CI run link, local run ID, check status, and relevant sanitized evidence.
-
-A skipped mandatory check fails policy. Record runner or registry errors when behavior cannot be reproduced.
+1. Read the sanitized job report and compare the commit, configuration hash, required checks, Node version and operating system.
+2. Reproduce the smallest relevant verification plan under the CI permissions. Keep untrusted pull request checks out of privileged workflows.
+3. Report both run IDs, the first differing check and the reproducible command. Classify missing and unapproved effects separately from failures.

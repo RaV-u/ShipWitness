@@ -1,12 +1,10 @@
 ---
 name: shipwitness-verification
-description: Verify software before declaring completion, merging, or releasing.
+description: Verify a local software change before declaring it ready to merge or release. Use when the user asks for proof that checks passed, for a release decision, or for a completion gate.
 ---
 
 # ShipWitness verification
 
-1. Preview the verification plan. Use the operator’s mandatory checks and only run approved effects.
-2. Use the verified project root. Preview commands with `shipwitness verify --plan` and keep local evidence private.
-3. Record evidence. A run ID, final statuses, and mandatory checks that did not pass.
-
-Report skips and errors separately. Keep the task open when required evidence is missing.
+1. Identify the approved workspace and mandatory checks. Run `shipwitness verify --plan` before approving any scripts or network effects.
+2. Run the planned checks with the permission the operator granted. Use `shipwitness gate` only after a verification against `--changed --base HEAD`.
+3. Report the run ID, mandatory outcomes, and unverified items. A skipped, errored, or timed-out mandatory check leaves the gate closed.
