@@ -1,4 +1,4 @@
-import { mkdir, writeFile } from "node:fs/promises";
+import { lstat, mkdir, writeFile } from "node:fs/promises";
 import { randomUUID } from "node:crypto";
 import { parseEnv } from "node:util";
 import { z } from "zod";
@@ -15,13 +15,14 @@ import {
 } from "./project.js";
 
 export const registry = [...checks, ...browserChecks];
-export const version = "0.1.1";
+export const version = "0.2.0";
 type Selection = {
   only?: string[];
   base?: string;
   mandatory?: string[];
   configurationFile?: string;
   isolation?: "docker" | "docker-install";
+  incremental?: boolean;
 };
 export type Result = Outcome & {
   id: string;
@@ -41,6 +42,7 @@ export type Run = {
   manager: string;
   frameworks: string[];
   changedFiles?: number;
+  omittedChecks?: string[];
   results: Result[];
   requirements: { id: string; checks: string[]; passed: boolean }[];
   policy: { passed: boolean; unmet: string[] };
@@ -64,7 +66,13 @@ export async function planVerification(
     project.root,
     selection.configurationFile,
   );
-  const snapshot = await gitSnapshot(project.root, selection.base);
+  const snapshot = await gitSnapshot(
+    project.root,
+    selection.base,
+    selection.incremental,
+  );
+  if (selection.incremental && !snapshot.changed)
+    throw new Error("Incremental verification requires --changed and --base");
   const workspaceHash =
     snapshot.head && snapshot.changed && selection.base === "HEAD"
       ? await fingerprint(project.root, snapshot.head, hash, snapshot.changed)
@@ -95,6 +103,40 @@ export async function planVerification(
     ordered.set(id, check);
   }
   for (const id of selection.only ?? [...available.keys()]) add(id);
+  const omittedChecks: string[] = [];
+  if (
+    selection.incremental &&
+    snapshot.atRepositoryRoot &&
+    snapshot.changed?.length &&
+    !selection.configurationFile &&
+    (await canOmitScripts(
+      project.root,
+      snapshot.changed,
+      options.incrementalIgnore ?? [],
+    ))
+  ) {
+    const alwaysRun = new Set([
+      ...mandatory,
+      ...Object.values(options.requirements).flat(),
+      ...[...ordered.values()].flatMap((check) => check.after ?? []),
+    ]);
+    const inputs = new Map(Object.entries(options.checkInputs ?? {}));
+    for (const id of ordered.keys()) {
+      const paths = inputs.get(id);
+      if (!paths || alwaysRun.has(id)) continue;
+      const affected = snapshot.changed.some((name) =>
+        paths.some((path) => {
+          const input = path.toLowerCase();
+          const changed = name.toLowerCase();
+          return changed === input || changed.startsWith(`${input}/`);
+        }),
+      );
+      if (!affected) {
+        ordered.delete(id);
+        omittedChecks.push(id);
+      }
+    }
+  }
   const steps = [...ordered.values()].map(({ id, effect, after }) => ({
     id,
     effect: effect ?? "read",
@@ -107,6 +149,7 @@ export async function planVerification(
     frameworks: project.frameworks,
     commit: snapshot.head,
     changedFiles: snapshot.changed?.length,
+    omittedChecks: selection.incremental ? omittedChecks : undefined,
     isolation: selection.isolation ?? "host",
     mandatory,
     steps,
@@ -129,6 +172,31 @@ export async function planVerification(
       ),
     },
   };
+}
+
+async function canOmitScripts(
+  root: string,
+  changed: string[],
+  ignore: string[],
+) {
+  const allowed = new Set(ignore);
+  for (const name of changed) {
+    if (
+      !allowed.has(name) ||
+      !name.includes("/") ||
+      /(?:^|\/)(?:package\.json|[^/]*lock[^/]*|\.env[^/]*|tsconfig[^/]*|shipwitness\.json)$/iu.test(
+        name,
+      )
+    )
+      return false;
+    try {
+      if (!(await lstat(await workspacePath(root, name))).isFile())
+        return false;
+    } catch {
+      return false;
+    }
+  }
+  return true;
 }
 
 async function fingerprint(
@@ -323,6 +391,7 @@ export async function verify(
     manager: plan.view.manager,
     frameworks: plan.view.frameworks,
     changedFiles: plan.view.changedFiles,
+    omittedChecks: plan.view.omittedChecks,
     results,
     requirements: Object.entries(plan.options.requirements).map(
       ([id, checks]) => ({

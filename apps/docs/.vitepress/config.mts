@@ -3,8 +3,10 @@ import { fileURLToPath } from "node:url";
 
 export default defineConfig({
   title: "ShipWitness",
-  description: "AI writes. ShipWitness verifies.",
+  description:
+    "Run local software verification, inspect release evidence, and gate AI-written changes with the ShipWitness CLI, GitHub Action, and read-only MCP server.",
   base: "/ShipWitness/",
+  sitemap: { hostname: "https://saifmodan2006.github.io/ShipWitness/" },
   vite: {
     publicDir: fileURLToPath(
       new URL("../../dashboard/public", import.meta.url),

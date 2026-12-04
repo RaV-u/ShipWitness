@@ -22,6 +22,13 @@ inputs:
   artifact-name:
     description: Override the summary artifact name when running multiple verifications in one job
     default: ""
+outputs:
+  policy:
+    description: Verification policy status (passed, failed, or unavailable)
+    value: ${{ steps.verify.outputs.policy }}
+  verified-commit:
+    description: Commit of the checked-out workspace when available
+    value: ${{ steps.verify.outputs.verified-commit }}
 runs:
   using: composite
   steps:
@@ -33,11 +40,17 @@ runs:
       with:
         version: 11.25.0
         run_install: false
-    - name: Install ShipWitness 0.1.1
+    - name: Install pinned ShipWitness
       shell: bash
+      env:
+        SHIPWITNESS_ACTION_REF: ${{ github.action_ref }}
       run: |
+        version=0.1.1
+        if [ "$SHIPWITNESS_ACTION_REF" = v0.2.0 ]; then
+          version=0.2.0
+        fi
         npm install --prefix "$RUNNER_TEMP/shipwitness-cli" --registry https://registry.npmjs.org/ \
-          --no-audit --no-fund --ignore-scripts --save-exact shipwitness@0.1.1
+          --no-audit --no-fund --ignore-scripts --save-exact "shipwitness@$version"
     - name: Verify workspace
       id: verify
       shell: bash
