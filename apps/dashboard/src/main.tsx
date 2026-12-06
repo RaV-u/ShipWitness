@@ -347,7 +347,10 @@ function Dashboard() {
                   </a>
                 </Button>
               </div>
-              <Checks results={results} empty="No checks recorded." />
+              <Checks
+                results={results}
+                empty={<p className="empty">No checks recorded.</p>}
+              />
             </section>
             <section className="panel requirements-panel">
               <h2>Requirements</h2>
